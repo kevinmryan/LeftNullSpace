@@ -1110,7 +1110,7 @@ function hatTiling(levels) {
     // [scrollY, growth radius, camera radius, rotation, side (0 plane right, 1 plane left), scaffold]
     kf = [[0, 0, 1.5, 0, 0, 0], [absTop(primer) - H * 0.55, 0.01, 1.6, 0, 0, 0], [absTop(tlhead) + tlhead.offsetHeight - H * 0.8, R0, R0 + 2.2, -0.05, 0, 0]];
     var tops = allEntries.map(function (e) { return e.querySelector('.stick')._top || H * 0.5; }).sort(function (a, b) { return a - b; });
-    var mq = 0, defB = clamp(tops[Math.floor(tops.length / 2)] || H * 0.5, H * 0.42, H * 0.56);
+    var growA = H * 0.3, mq = 0, defB = clamp(tops[Math.floor(tops.length / 2)] || H * 0.5, H * 0.42, H * 0.56);
     var topC = barH + 10, topM = topC;
     topM = barH + (mcap.offsetHeight || 80) + 12;
     var heroB = Math.max(H * 0.3, absTop(document.querySelector('.kicker')) - 14);
@@ -1137,7 +1137,7 @@ function hatTiling(levels) {
             var g0 = yu + H * 0.8, g1 = t + e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom) - H * 0.95;
             if (g1 < g0 + H * 0.9) g1 = g0 + H * 0.9;
             kf.push([yu, r1, r1 + 2.2, 0, 0, 0, 30, 0]);   // hold still for the rest of the pin
-            at = function (p) { return p <= 0.14 ? ys + (yu - ys) * 0.6 * p / 0.14 : p <= 0.24 ? yu + (g0 - yu) * (p - 0.14) / 0.1 : g0 + (g1 - g0) * (p - 0.24) / 0.76; };
+            at = function (p) { return p <= 0.14 ? ys - growA + growA * p / 0.14 : p <= 0.24 ? yu + (g0 - yu) * (p - 0.14) / 0.1 : g0 + (g1 - g0) * (p - 0.24) / 0.76; };
             var mB = H - (mcap.offsetHeight || 60) - 28;
             kfB.push([yu + H * 0.12, mB, topC], [g1, mB, topC]);
           }
@@ -1152,8 +1152,11 @@ function hatTiling(levels) {
           kf.push([at(1), r1, r1 + 2.2, -0.03, 0, 0, 30, 0]);
           morphWin = [at(vw < 761 ? 0.235 : 0.16), at(0.97)];
         } else {
-          kf.push([ys, ringR[mq], ringR[mq] + 2.2, -0.04 * mq, 0, 0]);
-          if (vw < 761) kf.push([ys + (yu - ys) * 0.6, ringR[mq + 1], ringR[mq + 1] + 2.2, -0.04 * mq - 0.03, 0, 0]);   // phones: grow, then hold
+          if (vw < 761) {
+            // phones: the ring grows while the card rises into place; once pinned, every card gets the same still hold
+            kf.push([ys - growA, ringR[mq], ringR[mq] + 2.2, -0.04 * mq, 0, 0]);
+            kf.push([ys, ringR[mq + 1], ringR[mq + 1] + 2.2, -0.04 * mq - 0.03, 0, 0]);
+          } else kf.push([ys, ringR[mq], ringR[mq] + 2.2, -0.04 * mq, 0, 0]);
           kf.push([yu, ringR[mq + 1], ringR[mq + 1] + 2.2, -0.04 * mq - 0.03, 0, 0]);
         }
         mq++;
