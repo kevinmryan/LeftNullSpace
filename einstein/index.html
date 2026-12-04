@@ -1033,7 +1033,7 @@ function hatTiling(levels) {
   var vw = 0, vh = 0, dpr = 1, cw = 0, ch = 0, wide = true;
   var GOLD = '#8E793E', GOLDHI = '#C9A94F';
   var morphWin = [1e9, 1e9], kf = [], tlTop = 0, tlH = 1, tlEnd = 0, barH = 52;
-  var cur = { R: 0, camR: 1.6, rot: 0, side: 0, meta: 0, th: 30, per: 0 }, tgt = { R: 0, camR: 1.6, rot: 0, side: 0, meta: 0, th: 30, per: 0 };
+  var cur = { R: 0, camR: 1.6, rot: 0, side: 0, meta: 0, th: 30, per: 0, bot: 400, ptop: 100 }, tgt = { R: 0, camR: 1.6, rot: 0, side: 0, meta: 0, th: 30, per: 0, bot: 400, ptop: 100 };
   var metaOn = false, metaA = 0;
   var ripple = null, picked = -1, placedNow = 1;
 
@@ -1055,7 +1055,7 @@ function hatTiling(levels) {
     allEntries.forEach(function (e) {
       var s = e.querySelector('.stick'); if (FROZEN) { s.style.top = ''; s._top = barH + 22; return; }
       var h = s.offsetHeight, top;
-      if (vw < 761) top = Math.max(barH + 8, Math.min(H * 0.43, H - h - 12));
+      if (vw < 761) top = Math.max(barH + 8, Math.min(H * 0.46, H - h - 12));
       else top = Math.max(barH + 12, Math.min(barH + 28, H - h - 16));
       s.style.top = top + 'px'; s._top = top; s._h = h;
     });
@@ -1066,13 +1066,19 @@ function hatTiling(levels) {
     var tl = document.getElementById('timeline'); tlTop = absTop(tl); tlH = Math.max(1, tl.offsetHeight); tlEnd = tlTop + tlH;
     // [scrollY, growth radius, camera radius, rotation, side (0 plane right, 1 plane left), scaffold]
     kf = [[0, 0, 1.5, 0, 0, 0], [absTop(primer) - H * 0.55, 0.01, 1.6, 0, 0, 0], [absTop(tlhead) + tlhead.offsetHeight - H * 0.8, R0, R0 + 2.2, -0.05, 0, 0]];
-    var mq = 0;
+    var mq = 0, defB = H * 0.45;
+    capH = pcap.offsetHeight || 34;
+    var topC = barH + capH + 12, topM = topC;
+    topM = barH + (mcap.offsetHeight || 80) + 12;
+    kfB = [[0, defB, topC], [absTop(tlhead) - H * 0.2, defB, topC]];
     allEntries.forEach(function (e) {
       var isAi = e.classList.contains('ai');
       var s = e.querySelector('.stick'), t = absTop(e);
       // the card dwells (is pinned) between ys and yu; side/scaffold changes happen outside that window
       var ys = t - s._top, yu = t + e.offsetHeight - (s._h || s.offsetHeight) - s._top;
       if (yu < ys + 40) yu = ys + 40;
+      var tp = e.classList.contains('morph-entry') ? topM : topC;
+      kfB.push([ys, s._top, tp], [yu, s._top, tp]);
       if (isAi) {
         var r = ringR[mq];
         kf.push([ys, r, r + 2.2, -0.04 * mq, 1, 1]);
@@ -1099,6 +1105,8 @@ function hatTiling(levels) {
       }
       e._ys = ys;
     });
+    kfB.push([absTop(env) - H * 0.3, defB, topC]);
+    kfB.sort(function (a, b) { return a[0] - b[0]; });
     kf.push([absTop(env) - H * 0.4, REND, REND * 1.08, -0.8, 0, 0]);
     kf.push([absTop(howai) - H * 0.4, REND, REND * 0.92, -0.86, 0, 1]);
     kf.push([absTop(howai) + howai.offsetHeight - H * 0.6, REND, REND * 1.05, -0.92, 0, 1]);
@@ -1113,6 +1121,16 @@ function hatTiling(levels) {
       var o = [y]; for (var c = 1; c < a.length; c++) o.push(a[c] + (b[c] - a[c]) * t); return o;
     }
     return kf[kf.length - 1];
+  }
+  // phones: [scrollY, free space ends (pinned card top), free space starts (under the caption)]
+  var kfB = [[0, 400, 100]], capH = 34;
+  function sampleB(y) {
+    if (y <= kfB[0][0]) return kfB[0];
+    for (var q = 1; q < kfB.length; q++) if (y < kfB[q][0]) {
+      var a = kfB[q - 1], b = kfB[q], t = (y - a[0]) / Math.max(1, b[0] - a[0]); t = t * t * (3 - 2 * t);
+      return [y, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    }
+    return kfB[kfB.length - 1];
   }
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
   function mulM(A, B) { return [A[0] * B[0] + A[1] * B[3], A[0] * B[1] + A[1] * B[4], A[0] * B[2] + A[1] * B[5] + A[2], A[3] * B[0] + A[4] * B[3], A[3] * B[1] + A[4] * B[4], A[3] * B[2] + A[4] * B[5] + A[5]]; }
@@ -1133,10 +1151,10 @@ function hatTiling(levels) {
         px = vw * (0.7 + 0.06 * hero - 0.4 * cur.side); py = (barH + vh) / 2 - vh * 0.04 * hero;
         Rv = 0.42 * Math.min(vw * 0.58, vh - barH) * (1 - 0.3 * hero);
       } else {
-        // phones: plane in the top ~40%, the dwelling card below it
-        var top = barH, bot = vh * 0.42;
+        // phones: plane between the caption (under the bar) and the pinned card, with breathing room
+        var top = cur.ptop, bot = cur.bot - 14;
         px = vw * 0.5; py = (top + bot) / 2 - hero * (vh * 0.05);
-        Rv = Math.min(0.46 * vw, (bot - top) / 2 - 6) * (1 - 0.45 * hero);
+        Rv = Math.max(24, Math.min(0.44 * vw, (bot - top) / 2)) * (1 - 0.45 * hero);
       }
       z = Rv / cur.camR;
     }
@@ -1160,18 +1178,59 @@ function hatTiling(levels) {
     return -1;
   }
 
+  var lastKey = '';
   function draw(nowT) {
     camera();
+    var key = [cur.R, cur.camR, cur.rot, cur.side, cur.bot, cur.ptop, cur.th, cur.per, metaA, picked, cw, ch, dpr].join();
+    if (key === lastKey && !ripple && !pulse) return;
+    lastKey = key;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     var R = POSTER || FROZEN ? 1e9 : cur.R, Rr = FROZEN ? REND + 0.01 : R;
     if (POSTER) Rr = 1e9;
-    var pad = 60 * dpr, A = cam;
+    var A = cam;
     var lim = POSTER ? 1e9 : (FROZEN ? REND + 0.1 : R + 2.4);
     var base = 0.5 * camScale;                // hats are stored at half scale
     var rip = ripple ? (nowT - ripple.t0) / 1000 : -1;
     if (rip > 1.8) { ripple = null; rip = -1; }
     if (!FROZEN && (cur.th > 30.05 || cur.per > 0.005)) { drawMorph(A); placedNow = mDraw.length; return; }
+    // hats: once growth pauses (R unchanged since the last frame), paint them once into an offscreen
+    // cache and just blit it while the camera pans, zooms or rotates; otherwise draw them live
+    var settled = !POSTER && !FROZEN && R === lastR && !(rip >= 0);
+    lastR = R;
+    if (settled) {
+      if (!hc || hc.R !== R || camScale > hc.S || camScale < hc.S * 0.7 || hc.dpr !== dpr) buildCache(R, nowT);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      var Mc = mulM(A, hc.inv); ctx.setTransform(Mc[0], Mc[3], Mc[1], Mc[4], Mc[2], Mc[5]);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(hc.cv, 0, 0);
+      if (picked >= 0) {
+        var Mk = mulM(A, hats[picked].T); ctx.setTransform(Mk[0], Mk[3], Mk[1], Mk[4], Mk[2], Mk[5]);
+        ctx.globalAlpha = 1; ctx.fillStyle = GOLDHI; ctx.fill(hatPath);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr / base; ctx.stroke(hatPath);
+      }
+    } else paintHats(A, R, Rr, lim, rip, nowT, picked);
+    overlays(A, R, nowT);
+  }
+  var lastR = -1, hc = null;
+  function buildCache(R, nowT) {
+    // world disc of radius (R + 2.4) at a little more than today's zoom, so a modest zoom-in stays sharp
+    var S = camScale * 1.15, rw = Math.min(R, REND) + 2.6;
+    if (2 * rw * S > 4096) S = 4096 / (2 * rw);
+    var side = Math.ceil(2 * rw * S) + 8;
+    if (!hc || hc.dpr !== dpr) hc = { cv: document.createElement('canvas'), dpr: dpr };
+    if (hc.cv.width !== side) { hc.cv.width = side; hc.cv.height = side; }
+    var C = [S, 0, side / 2 - S * OX, 0, S, side / 2 - S * OY];
+    var save = [ctx, cw, ch, camScale];
+    ctx = hc.cv.getContext('2d'); cw = ch = side; camScale = S;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, side, side);
+    paintHats(C, R, R, R + 2.4, -1, nowT, -1);
+    ctx = save[0]; cw = save[1]; ch = save[2]; camScale = save[3];
+    hc.R = R; hc.S = S;
+    hc.inv = [1 / S, 0, OX - side / 2 / S, 0, 1 / S, OY - side / 2 / S];
+  }
+  function paintHats(A, R, Rr, lim, rip, nowT, picked) {
+    var pad = 60 * dpr, base = 0.5 * camScale;
     var ghostP = new Path2D(), dotP = new Path2D(), nGhost = 0, nDot = 0, gAlpha = 0;
     for (var n = 0; n < N; n++) {
       var i = order[n], d = dj[i];
@@ -1243,6 +1302,10 @@ function hatTiling(levels) {
     if (nGhost) { ctx.globalAlpha = 0.5 * gAlpha / nGhost; ctx.strokeStyle = '#8a8a8a'; ctx.lineWidth = dpr; ctx.setLineDash([3 * dpr, 4 * dpr]); ctx.stroke(ghostP); }
     if (nDot) { ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = dpr; ctx.setLineDash([1.2 * dpr, 3.2 * dpr]); ctx.stroke(dotP); }
     ctx.setLineDash([]);
+  }
+  var metaPath = null, metaLim = -1;
+  function overlays(A, R, nowT) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     // month rings
     var ccx = A[2] + A[0] * OX + A[1] * OY, ccy = A[5] + A[3] * OX + A[4] * OY;
     discR = Math.min(FROZEN ? REND : R, REND) * camScale / dpr;
@@ -1274,9 +1337,12 @@ function hatTiling(levels) {
       var mlim = POSTER ? 1e9 : (FROZEN ? REND : Math.max(R - 1, 3));
       ctx.globalAlpha = posterMeta ? 1 : metaA; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4 * dpr / camScale;
       ctx.beginPath();
-      for (var m = 0; m < metas.length; m++) {
+      if (!posterMeta) {
+        if (mlim !== metaLim) { metaLim = mlim; metaPath = new Path2D(); for (var mm = 0; mm < metas.length; mm++) if (metas[mm].d < mlim) metaPath.addPath(metas[mm].p); }
+        ctx.stroke(metaPath);
+      } else for (var m = 0; m < metas.length; m++) {
         if (metas[m].d >= mlim) continue;
-        if (posterMeta) {
+        {
           var my2 = (A[3] * metas[m].x + A[4] * metas[m].y + A[5]) / dpr;
           if (my2 < -100 || my2 > vh + 100) continue;
           var inBand = false; for (var bb = 0; bb < aiBands.length; bb++) if (my2 > aiBands[bb][0] && my2 < aiBands[bb][1]) { inBand = true; break; }
@@ -1356,10 +1422,10 @@ function hatTiling(levels) {
     var moving = false;
     if (!FROZEN) {
       var s = sample(scrollY);
-      tgt.R = s[1]; tgt.camR = s[2]; tgt.rot = s[3]; tgt.side = s[4]; tgt.meta = s[5]; tgt.th = s[6]; tgt.per = s[7];
-      ['R', 'camR', 'rot', 'side', 'meta', 'th', 'per'].forEach(function (key) {
+      tgt.R = s[1]; tgt.camR = s[2]; tgt.rot = s[3]; tgt.side = s[4]; tgt.meta = s[5]; tgt.th = s[6]; tgt.per = s[7]; var sb = sampleB(scrollY); tgt.bot = sb[1]; tgt.ptop = sb[2];
+      ['R', 'camR', 'rot', 'side', 'meta', 'th', 'per', 'bot', 'ptop'].forEach(function (key) {
         var dlt = tgt[key] - cur[key];
-        if (Math.abs(dlt) > 0.002) { cur[key] += dlt * 0.16; moving = true; } else cur[key] = tgt[key];
+        if (Math.abs(dlt) > (key === 'R' ? 0.02 : key === 'bot' || key === 'ptop' ? 0.5 : 0.002)) { cur[key] += dlt * 0.16; moving = true; } else cur[key] = tgt[key];
       });
     }
     var mt = Math.max(metaOn ? 1 : 0, FROZEN ? 0 : cur.meta);
@@ -1371,7 +1437,7 @@ function hatTiling(levels) {
 
   // ---------- events ----------
   addEventListener('scroll', request, { passive: true });
-  addEventListener('resize', function () { if (size(false)) { layout(); if (POSTER) buildPosterBands(); } request(); });
+  addEventListener('resize', function () { if (size(false)) { lastKey = ''; layout(); if (POSTER) buildPosterBands(); } request(); });
   var toastEl = document.getElementById('toast'), toastT = 0;
   function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 3000); }
   var metaBtn = document.getElementById('metaBtn');
@@ -1433,7 +1499,7 @@ function hatTiling(levels) {
       seal.setAttribute('aria-label', open ? 'Close the envelope' : 'Wax seal: open the envelope');
       letter.setAttribute('aria-hidden', open ? 'false' : 'true');
       clearTimeout(envT); clearTimeout(quipT);
-      if (open) { seal.classList.remove('say'); envT = setTimeout(function () { setEnv(false); }, RM ? 3000 : 3900); }
+      if (open) { seal.classList.remove('say'); envT = setTimeout(function () { setEnv(false); }, RM ? 7000 : 8000); }
       else quipT = setTimeout(function () { poke(seal); }, RM ? 400 : 1350);
     }
     seal.addEventListener('click', function () { setEnv(!env.classList.contains('open')); });
@@ -1449,9 +1515,9 @@ function hatTiling(levels) {
     allEntries.forEach(function (e) { io.observe(e); io2.observe(e); });
   } else allEntries.forEach(function (e) { e.classList.add('on', 'seen'); });
 
-  function boot() { size(true); layout(); if (POSTER) buildPosterBands(); request(); }
+  function boot() { lastKey = ''; size(true); layout(); var sb0 = sampleB(scrollY); cur.bot = tgt.bot = sb0[1]; cur.ptop = tgt.ptop = sb0[2]; if (POSTER) buildPosterBands(); request(); }
   boot();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (POSTER) size(true); layout(); if (POSTER) buildPosterBands(); request(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastKey = ''; if (POSTER) size(true); layout(); if (POSTER) buildPosterBands(); request(); });
 })();
 </script>
 </body>
