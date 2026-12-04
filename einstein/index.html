@@ -413,7 +413,7 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 
 <div class="mcap" id="mcap" aria-hidden="true"><b id="mlabel">Tile(1, &radic;3): the hat, an einstein</b><span class="note"><svg class="swatch" viewBox="0 0 30 16" aria-hidden="true"><rect width="30" height="16" fill="#fff"/><path d="M3 4 L27 5 M2 8 L28 7 M3 12 L26 11 M4 5 L25 12 M5 11 L24 4" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span class="n-long">Not my shapes: these are the hat's own public siblings. Mine stay in the envelope.</span><span class="n-short">Public siblings, not my shapes.</span></span></div>
 <p class="pcap" id="pcap" aria-hidden="true">Each dashed ring is a month of the hunt &middot; <b id="hatN">1</b> hats<span id="tapHint"> &middot; <span id="tapVerb">tap</span> any hat</span></p>
-<div class="tapchip" id="tapChip" aria-hidden="true"><span id="tapChipT">Tap a hat</span></div>
+<div class="tapchip" id="tapChip" aria-hidden="true"><span id="tapChipT">Tap me</span></div>
 <main>
   <section class="hero" aria-labelledby="t">
     <p class="kicker"><span>leftnull.space / einstein</span><span><b>Kevin Ryan</b></span><span>Started July 2026</span></p>
@@ -1080,10 +1080,15 @@ function hatTiling(levels) {
   function absTop(el) { return el.getBoundingClientRect().top + scrollY; }
   function visible(e) { return e.offsetParent !== null; }
   // keep each sticky card on screen: below the bar on desktop, below the plane on phones
-  function phonePin(h, Hx) { return Math.max(barH + Math.round(Hx * 0.22), Hx - h - 16); }
+  // phones: cards share one top line that 3 in 4 cards fit under (so their tops and the diagram above them match);
+  // a longer card rises just enough to fit, never above 22% of the screen
+  var h75 = 0;
+  function phonePin(h, Hx) { return Math.max(barH + Math.round(Hx * 0.22), Math.min(Hx - h - 16, Hx - h75 - 16)); }
   function pinCards() {
     var H = innerHeight;
     barH = document.querySelector('.bar').offsetHeight;
+    var hs = sticks.map(function (s) { return s.offsetHeight; }).sort(function (a, b) { return a - b; });
+    h75 = hs[Math.floor((hs.length - 1) * 0.75)] || 0;
     allEntries.forEach(function (e) {
       var s = e.querySelector('.stick'); if (FROZEN) { s.style.top = ''; s._top = barH + 22; return; }
       var h = s.offsetHeight, top;
@@ -1099,7 +1104,12 @@ function hatTiling(levels) {
     if (th.style.paddingBottom !== tpb) th.style.paddingBottom = tpb;
     allEntries.forEach(function (e, q) {
       var nx = allEntries[q + 1], mb = '';
-      if (!FROZEN && vw < 761 && nx && !e.classList.contains('morph-entry')) mb = Math.round(Math.max(HL * 0.12, phonePin(nx.querySelector('.stick')._h, HL) - barH + 6)) + 'px';
+      if (!FROZEN && vw < 761 && nx && !e.classList.contains('morph-entry')) {
+        // the next card pins once this one has cleared the diagram; a card sitting above the bottom edge adds
+        // its spare space to the gap, so every card still takes the same total scroll
+        var h0 = e.querySelector('.stick')._h, spare = Math.max(0, HL - 16 - h0 - phonePin(h0, HL));
+        mb = Math.round(Math.max(HL * 0.12, phonePin(nx.querySelector('.stick')._h, HL) - barH + 6 + spare)) + 'px';
+      }
       if (e.style.marginBottom !== mb) e.style.marginBottom = mb;
     });
   }
@@ -1426,23 +1436,36 @@ function hatTiling(levels) {
       }
     }
     ctx.globalAlpha = 1;
-    // invitation, repeated until the first tap: a hat glows twice, a touch ring ripples out of it, and a label points at it
+    // invitation, repeated until the first tap: one hat works loose, lifts out of the floor, wobbles and drops back
     if (pulse && pulse.t0) {
       var pt = (nowT - pulse.t0) / 1000;
-      if (pt > 2.6) { endPulse(); }
+      if (pt > 2.4) { endPulse(); }
       else if (pulse.i >= 0) {
-        var Mp = mulM(A, hats[pulse.i].T), pa = Math.pow(Math.sin(Math.PI * Math.min(pt / 1.3, 2)), 2);
-        ctx.setTransform(Mp[0], Mp[3], Mp[1], Mp[4], Mp[2], Mp[5]);
-        ctx.globalAlpha = 0.85 * pa; ctx.fillStyle = GOLDHI; ctx.fill(hatPath);
-        ctx.globalAlpha = pa; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr / (0.5 * camScale); ctx.stroke(hatPath);
-        var hx = A[0] * cx[pulse.i] + A[1] * cy[pulse.i] + A[2], hy = A[3] * cx[pulse.i] + A[4] * cy[pulse.i] + A[5], f = (pt % 1.3) / 1.3;
-        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.9 * (1 - f); ctx.strokeStyle = GOLDHI; ctx.lineWidth = 2 * dpr;
-        ctx.beginPath(); ctx.arc(hx, hy, (8 + 30 * f) * dpr, 0, Math.PI * 2); ctx.stroke();
+        var pi = pulse.i, ease = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+        var lift = pt < 0.35 ? ease(pt / 0.35) : pt < 1.45 ? 1 : 1 - ease((pt - 1.45) / 0.3);
+        var wob = pt > 0.3 && pt < 1.5 ? Math.sin((pt - 0.3) * 9) * Math.exp(-(pt - 0.3) * 2.2) * 0.45 : 0;
+        // lift it to a readable size however far the camera has zoomed out (a hat is ~3 * camScale device px across)
+        var hpx = 3 * camScale / dpr, maxS = clamp(34 / hpx, 1.35, 3.6), sc = 1 + (maxS - 1) * lift, M0 = mulM(A, hats[pi].T);
+        var co = Math.cos(wob) * sc, si = Math.sin(wob) * sc, X = cx[pi], Y = cy[pi];
+        var Ml = mulM(A, mulM([co, -si, X - (co * X - si * Y), si, co, Y - (si * X + co * Y)], hats[pi].T));
+        // the empty slot it came out of
+        ctx.setTransform(M0[0], M0[3], M0[1], M0[4], M0[2], M0[5]);
+        ctx.globalAlpha = 0.9 * lift; ctx.fillStyle = '#000'; ctx.fill(hatPath);
+        ctx.globalAlpha = 0.5 * lift; ctx.strokeStyle = '#fff'; ctx.lineWidth = dpr / (0.5 * camScale); ctx.setLineDash([2 / (0.5 * camScale) * dpr, 3 / (0.5 * camScale) * dpr]); ctx.stroke(hatPath); ctx.setLineDash([]);
+        // the loose tile, raised above the floor with a soft shadow
+        ctx.globalAlpha = 1; ctx.setTransform(Ml[0], Ml[3], Ml[1], Ml[4], Ml[2], Ml[5] - 6 * dpr * lift);
+        ctx.shadowColor = 'rgba(0,0,0,' + (0.75 * lift).toFixed(3) + ')'; ctx.shadowBlur = 14 * dpr * lift; ctx.shadowOffsetY = 8 * dpr * lift;
+        ctx.fillStyle = lift > 0.02 ? GOLDHI : 'rgba(0,0,0,0)'; ctx.fill(hatPath);
+        ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr / (0.5 * camScale * sc); ctx.globalAlpha = lift; ctx.stroke(hatPath);
+        // landing ripple
+        var hx = A[0] * X + A[1] * Y + A[2], hy = A[3] * X + A[4] * Y + A[5];
+        if (pt > 1.7) { var f = (pt - 1.7) / 0.7; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.8 * (1 - f); ctx.strokeStyle = GOLDHI; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.arc(hx, hy, (10 + 34 * f) * dpr, 0, Math.PI * 2); ctx.stroke(); }
         ctx.globalAlpha = 1;
-        var cwid = tapChip.offsetWidth || 110, chx = clamp(hx / dpr + 26, 8, vw - cwid - 8), chy = hy / dpr - 13;
-        if (chx < hx / dpr + 10 && chx + cwid > hx / dpr - 10) chy = hy / dpr + 30;   // no room on the right: sit below the hat
+        var half = hpx * maxS * 0.55, cwid = tapChip.offsetWidth || 80, chx = clamp(hx / dpr + half + 10, 8, vw - cwid - 8), chy = hy / dpr - half - 14;
+        if (chx < hx / dpr + half && chx + cwid > hx / dpr - half) chy = hy / dpr + half + 12;
         tapChip.style.transform = 'translate(' + Math.round(chx) + 'px,' + Math.round(chy) + 'px)';
-        tapChip.classList.add('show');
+        tapChip.classList.toggle('show', pt > 0.25 && pt < 1.9);
       }
     }
     // live hat count
@@ -1459,7 +1482,7 @@ function hatTiling(levels) {
   }
   try { tapState.done = sessionStorage.getItem('einsteinTapped') === '1'; } catch (e) {}
   var hoverable = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (hoverable) { document.getElementById('tapVerb').textContent = 'click'; document.getElementById('tapChipT').textContent = 'Click a hat'; }
+  if (hoverable) { document.getElementById('tapVerb').textContent = 'click'; document.getElementById('tapChipT').textContent = 'Click me'; }
   if (tapState.done) document.getElementById('tapHint').classList.add('gone');
   function startPulse() {
     // the placed hat closest to the middle of the visible disc, other than the gold origin
