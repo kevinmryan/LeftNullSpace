@@ -188,6 +188,34 @@ h3{font:400 clamp(27px,2.6vw,36px)/1.05 var(--serif);margin:0 0 10px;letter-spac
 @keyframes wig{0%,100%{transform:none}20%{transform:rotate(-14deg) scale(1.06)}45%{transform:rotate(10deg)}70%{transform:rotate(-6deg)}}
 .seal[data-say]::after{content:attr(data-say);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:#000;color:#fff;padding:6px 8px;opacity:0;transition:opacity .2s;pointer-events:none}
 .seal.say::after{opacity:1}
+
+/* the envelope can open: back, letter, front, flap, seal (bottom to top) */
+.envelope.openable{background:none;box-shadow:none;padding:0;overflow:visible;display:block;perspective:1400px}
+.envelope.openable::before{display:none}
+.env-back{position:absolute;inset:0;z-index:0;background:#d9d1bd;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.env-front{position:relative;z-index:3;height:100%;display:grid;align-content:end;padding:28px 30px;background-color:#f3efe6;background-image:radial-gradient(rgba(70,50,20,.035) 1px, transparent 1.3px), radial-gradient(rgba(255,255,255,.5) 1px, transparent 1.3px);background-size:5px 7px,11px 9px;background-position:0 0,3px 4px}
+.flap{position:absolute;left:0;right:0;top:0;height:46%;z-index:5;background-color:#e8e2d4;background-image:radial-gradient(rgba(70,50,20,.035) 1px, transparent 1.3px), radial-gradient(rgba(255,255,255,.5) 1px, transparent 1.3px);background-size:5px 5px,9px 9px;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;
+  transition:transform .5s cubic-bezier(.5,0,.3,1) .5s, z-index 0s .62s}
+.letter{position:absolute;left:7%;right:7%;bottom:5%;height:84%;z-index:2;padding:16px 18px;color:#151412;pointer-events:none;
+  background-color:#fbf8f1;background-image:repeating-linear-gradient(transparent 0 23px, rgba(40,60,90,.09) 23px 24px),radial-gradient(rgba(70,50,20,.035) 1px, transparent 1.3px), radial-gradient(rgba(255,255,255,.5) 1px, transparent 1.3px);background-size:auto,5px 7px,11px 9px;
+  box-shadow:0 -2px 10px rgba(0,0,0,.18);transform:translateY(0);transition:transform .55s cubic-bezier(.5,0,.3,1)}
+.letter .l-kick{margin:0 0 6px;font:500 10px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7a6630}
+.letter .l-head{margin:0;font:400 25px/1.15 var(--serif);color:#111}
+.letter .l-sub{margin:2px 0 0;font:italic 400 17px/1.2 var(--serif);color:#333}
+.letter .l-status{margin:8px 0 0;font:500 11px/1.3 var(--mono);letter-spacing:.06em;color:#333}
+.letter .l-status span{color:#7a6630;text-transform:uppercase;letter-spacing:.12em}
+.rbar{display:inline-block;height:.78em;vertical-align:-.06em;background:#111;border-radius:1px;margin-right:.3em}
+.envelope.openable .seal{z-index:6;transition:transform .35s cubic-bezier(.3,.7,.2,1) .95s, opacity .35s .95s}
+.envelope.open .seal{transform:translate(min(190px, 30vw), -64px) rotate(-26deg) scale(.78);transition:transform .35s cubic-bezier(.3,.7,.2,1), opacity .35s}
+.envelope.open .flap{transform:rotateX(180deg);z-index:1;transition:transform .5s cubic-bezier(.5,0,.3,1) .12s, z-index 0s .36s}
+.envelope.open .letter{transform:translateY(calc(-13.1% - var(--lift, 118px)));pointer-events:auto;cursor:pointer;transition:transform .6s cubic-bezier(.3,.7,.2,1) .5s}
+.letter.has-sub{--lift:142px}
+.frozen .letter{transform:translateY(calc(-13.1% - var(--lift, 118px)));opacity:0;transition:opacity .35s}
+.frozen .envelope.open .letter{opacity:1;transition:opacity .35s}
+.frozen .flap,.frozen .envelope.open .flap{transition:opacity .35s}
+.frozen .envelope.open .flap{transform:none;opacity:0;z-index:5}
+.frozen .envelope.openable .seal,.frozen .envelope.open .seal{transform:none;transition:opacity .35s}
+.frozen .envelope.open .seal{opacity:.45}
 .envhint{margin-top:24px;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg);background:#000;border:1px solid var(--faint);padding:8px 10px}
 
 /* how I hunt with AI */
@@ -300,6 +328,12 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
   .envelope{aspect-ratio:auto;min-height:300px;padding:24px 20px;padding-top:160px}
   .envelope::before{height:110px}
   .seal{top:110px}
+  .envelope.openable{padding:0;min-height:300px}
+  .env-front{padding:24px 20px;padding-top:160px;min-height:300px}
+  .flap{height:110px}
+  .letter .l-head{font-size:19px}
+  .letter.has-sub{--lift:178px} /* phones: headline wraps to 3 lines; rise far enough to show the status line */
+  .envelope.open .seal{transform:translate(min(118px, 30vw), -44px) rotate(-26deg) scale(.72)}
   .tactics{grid-template-columns:1fr}
   .howai-head{padding:22px 20px}
   .stats dl,.stats .ai dl{grid-template-columns:1fr 1fr}
@@ -673,13 +707,23 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
   </section>
 
   <section class="envsec" aria-labelledby="env">
-    <div class="envelope">
-      <button class="seal" type="button" aria-label="Wax seal. It does not open."><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 C62 8 70 3 78 12 C88 20 96 30 95 44 C98 58 92 70 84 80 C74 92 62 96 50 96 C36 98 24 92 16 82 C6 72 2 60 5 46 C4 32 12 20 22 12 C30 5 40 2 50 4Z" fill="#8E793E"/><circle cx="50" cy="50" r="31" fill="none" stroke="#6b5a2c" stroke-width="3"/><g transform="translate(50 52) scale(5.2) translate(-3 -2.2)"><polygon points="1.5,0.866 2.5,0.866 3,0 4.5,0.866 4.5,2.598 5.5,2.598 6,3.464 4.5,4.33 3,3.464 2.5,4.33 0.5,4.33 0,3.464 1.5,2.598" fill="#C9A94F" stroke="#6b5a2c" stroke-width=".25"/></g></svg></button>
-      <h2 id="env">Something interesting happened</h2>
-      <p>Sometime this summer, something interesting happened. That's all I'm going to say until it has been checked to death, re-checked, and written up properly.</p>
-      <span class="undated" aria-hidden="true">undated &middot; sealed</span>
+    <div class="envelope openable">
+      <div class="env-back" aria-hidden="true"></div>
+      <div class="letter has-sub" id="letter" aria-hidden="true">
+        <p class="l-kick">SEALED · Summer 2026</p>
+        <p class="l-head">I built a tiling recipe. It got surprisingly far. Then I proved where it stops.</p>
+        <p class="l-sub">(Not an einstein. I checked.)</p>
+        <p class="l-status"><span>Status:</span> proven, double-checked, still sealed</p>
+      </div>
+      <div class="env-front">
+        <h2 id="env">Something interesting happened</h2>
+        <p>Sometime this summer, something interesting happened. That's all I'm going to say until it has been checked to death, re-checked, and written up properly.</p>
+        <span class="undated" aria-hidden="true">undated &middot; sealed</span>
+      </div>
+      <div class="flap" aria-hidden="true"></div>
+      <button class="seal" type="button" aria-expanded="false" aria-controls="letter" aria-label="Wax seal: open the envelope"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 C62 8 70 3 78 12 C88 20 96 30 95 44 C98 58 92 70 84 80 C74 92 62 96 50 96 C36 98 24 92 16 82 C6 72 2 60 5 46 C4 32 12 20 22 12 C30 5 40 2 50 4Z" fill="#8E793E"/><circle cx="50" cy="50" r="31" fill="none" stroke="#6b5a2c" stroke-width="3"/><g transform="translate(50 52) scale(5.2) translate(-3 -2.2)"><polygon points="1.5,0.866 2.5,0.866 3,0 4.5,0.866 4.5,2.598 5.5,2.598 6,3.464 4.5,4.33 3,3.464 2.5,4.33 0.5,4.33 0,3.464 1.5,2.598" fill="#C9A94F" stroke="#6b5a2c" stroke-width=".25"/></g></svg></button>
     </div>
-    <p class="envhint">Poke the seal. It won't open.</p>
+    <p class="envhint">Poke the seal.</p>
   </section>
 
   <section class="howai" aria-labelledby="hai">
@@ -1378,7 +1422,23 @@ function hatTiling(levels) {
       clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('say'); }, 1400);
     } else toast('under wraps until there’s a paper');
   }
-  document.querySelectorAll('.seal, .closer .under button').forEach(function (el) { el.addEventListener('click', function () { poke(el); }); });
+  document.querySelectorAll('.closer .under button').forEach(function (el) { el.addEventListener('click', function () { poke(el); }); });
+  // the envelope opens a crack: the letter shows its top lines, then everything closes and the seal quips
+  (function () {
+    var env = document.querySelector('.envelope.openable'); if (!env) return;
+    var seal = env.querySelector('.seal'), letter = document.getElementById('letter'), envT = 0, quipT = 0;
+    function setEnv(open) {
+      env.classList.toggle('open', open);
+      seal.setAttribute('aria-expanded', open ? 'true' : 'false');
+      seal.setAttribute('aria-label', open ? 'Close the envelope' : 'Wax seal: open the envelope');
+      letter.setAttribute('aria-hidden', open ? 'false' : 'true');
+      clearTimeout(envT); clearTimeout(quipT);
+      if (open) { seal.classList.remove('say'); envT = setTimeout(function () { setEnv(false); }, RM ? 3000 : 3900); }
+      else quipT = setTimeout(function () { poke(seal); }, RM ? 400 : 1350);
+    }
+    seal.addEventListener('click', function () { setEnv(!env.classList.contains('open')); });
+    letter.addEventListener('click', function () { if (env.classList.contains('open')) setEnv(false); });
+  })();
 
   // entries light up as they arrive
   if (!FROZEN && 'IntersectionObserver' in window) {
