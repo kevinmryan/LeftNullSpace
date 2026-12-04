@@ -996,13 +996,13 @@ function hatTiling(levels) {
   function mLin(ti, v) { var T = hats[ti].T; return [T[0] * v[0] + T[1] * v[1], T[3] * v[0] + T[4] * v[1]]; }
   // the comet Tile(1, 0) tiles by translation: lattice (-5/2, sqrt3/2), (-1, sqrt3); checked gap- and overlap-free
   var COMET = [[-1.5, 0], [-0.5, 0], [0, -S3 / 2], [1, -S3 / 2], [1.5, 0], [1, S3 / 2], [0, S3 / 2], [-1, S3 / 2]];
-  var cometPath = new Path2D(), cometGold = new Path2D();
+  var cometPath = new Path2D(), cometGold = new Path2D(), cometSilver = new Path2D();
   (function () {
     var kc = Math.sqrt(A0 / polyArea(COMET)) * 0.5, v1 = [-2.5, S3 / 2], v2 = [-1, S3];
     for (var m = -9; m <= 9; m++) for (var n = -9; n <= 9; n++) {
       var dx = m * v1[0] + n * v2[0], dy = m * v1[1] + n * v2[1];
       if (Math.hypot(dx, dy) * kc > MR + 0.6) continue;
-      var tgtP = (m === 0 && n === 0) ? cometGold : cometPath;
+      var tgtP = (m === 0 && n === 0) ? cometGold : (Math.hypot(dx, dy) * kc < ringR[1] ? cometSilver : cometPath);
       COMET.forEach(function (p, q) { var x = OX + (p[0] + dx) * kc, y = OY + (p[1] + dy) * kc; q ? tgtP.lineTo(x, y) : tgtP.moveTo(x, y); });
       tgtP.closePath();
     }
@@ -1022,7 +1022,7 @@ function hatTiling(levels) {
     ox /= 14; oy /= 14;
     discR = MR * camScale / dpr;
     ctx.setTransform(A[0], A[3], A[1], A[4], A[2], A[5]);
-    var lw = dpr / camScale, fade = 1 - cur.per, all = new Path2D(), silver = new Path2D(), gold = new Path2D();
+    var lw = dpr / camScale, fade = clamp((0.6 - cur.per) / 0.6, 0, 1), cin = clamp((cur.per - 0.4) / 0.6, 0, 1), all = new Path2D(), silver = new Path2D(), gold = new Path2D();
     mDraw.forEach(function (e) {
       var O = mO[e.i], path = e.i === origin ? gold : (ring[e.i] === 0 ? silver : all);
       for (var q = 0; q < 14; q++) {
@@ -1037,18 +1037,18 @@ function hatTiling(levels) {
       ctx.fillStyle = GOLD; ctx.fill(gold);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 * lw; ctx.stroke(all); ctx.stroke(silver); ctx.stroke(gold);
     }
-    if (cur.per > 0.01) {
-      ctx.globalAlpha = cur.per;
-      ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(cometPath);
+    if (cin > 0.01) {
+      ctx.globalAlpha = cin;
+      ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fill(cometSilver);
       ctx.fillStyle = GOLD; ctx.fill(cometGold);
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 * lw; ctx.stroke(cometPath); ctx.stroke(cometGold);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 * lw; ctx.stroke(cometPath); ctx.stroke(cometSilver); ctx.stroke(cometGold);
     }
     ctx.globalAlpha = 1;
   }
   var mcap = document.getElementById('mcap'), mlabel = document.getElementById('mlabel'), lastML = '';
   function morphLabel() {
     var th = cur.th, rad = th * Math.PI / 180, a = Math.sin(rad), b = Math.cos(rad);
-    if (cur.per >= 0.5) return 'Tile(1, 0), the comet, also tiles periodically: no einstein';
+    if (cur.per >= 0.5) return 'Same comet, rearranged into a repeating pattern: no einstein';
     if (th < 32) return 'Tile(1, \u221a3): the hat, an einstein';
     if (th > 43 && th < 47) return 'Tile(1, 1): with mirror images allowed, it can tile periodically';
     if (th > 58 && th < 62) return 'Tile(\u221a3, 1): the turtle, also an einstein';
