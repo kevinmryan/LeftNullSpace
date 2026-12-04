@@ -316,8 +316,8 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
   .node{left:calc(-22px - 7px)}
   .mdiv{left:-29px;transform:none}
   .entry{margin-bottom:calc(var(--vh) * 12)}
-  .entry::after{height:calc(var(--vh) * 30)}
-  .entry.morph-entry::after{height:calc(var(--vh) * 30)}
+  .entry::after{height:calc(var(--vh) * 45)}
+  .entry.morph-entry::after{height:calc(var(--vh) * 45)}
   .entry.morph-entry{margin-bottom:calc(var(--vh) * 200)}
   .morphfig .panels{gap:8px}
   .card{padding:16px 14px 16px 26px}
@@ -1094,6 +1094,9 @@ function hatTiling(levels) {
     // gaps are sized for the LARGEST viewport (browser toolbars hidden) so a toolbar showing or hiding never
     // changes document positions; with toolbars showing the gap is just a little roomier than needed
     var HL = Math.max(H, lvhProbe.offsetHeight || 0);
+    var th = document.querySelector('.tlhead'), tpb = '';
+    if (!FROZEN && vw < 761) tpb = Math.round(Math.max(HL * 0.14, phonePin(sticks[0]._h, HL) - barH + 6)) + 'px';
+    if (th.style.paddingBottom !== tpb) th.style.paddingBottom = tpb;
     allEntries.forEach(function (e, q) {
       var nx = allEntries[q + 1], mb = '';
       if (!FROZEN && vw < 761 && nx && !e.classList.contains('morph-entry')) mb = Math.round(Math.max(HL * 0.12, phonePin(nx.querySelector('.stick')._h, HL) - barH + 6)) + 'px';
@@ -1133,7 +1136,8 @@ function hatTiling(levels) {
             // with its caption under the diagram, and ends before the next card rises into view
             var g0 = yu + H * 0.8, g1 = t + e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom) - H * 0.95;
             if (g1 < g0 + H * 0.9) g1 = g0 + H * 0.9;
-            at = function (p) { return p <= 0.14 ? ys + (yu - ys) * p / 0.14 : p <= 0.24 ? yu + (g0 - yu) * (p - 0.14) / 0.1 : g0 + (g1 - g0) * (p - 0.24) / 0.76; };
+            kf.push([yu, r1, r1 + 2.2, 0, 0, 0, 30, 0]);   // hold still for the rest of the pin
+            at = function (p) { return p <= 0.14 ? ys + (yu - ys) * 0.6 * p / 0.14 : p <= 0.24 ? yu + (g0 - yu) * (p - 0.14) / 0.1 : g0 + (g1 - g0) * (p - 0.24) / 0.76; };
             var mB = H - (mcap.offsetHeight || 60) - 28;
             kfB.push([yu + H * 0.12, mB, topC], [g1, mB, topC]);
           }
@@ -1149,6 +1153,7 @@ function hatTiling(levels) {
           morphWin = [at(vw < 761 ? 0.235 : 0.16), at(0.97)];
         } else {
           kf.push([ys, ringR[mq], ringR[mq] + 2.2, -0.04 * mq, 0, 0]);
+          if (vw < 761) kf.push([ys + (yu - ys) * 0.6, ringR[mq + 1], ringR[mq + 1] + 2.2, -0.04 * mq - 0.03, 0, 0]);   // phones: grow, then hold
           kf.push([yu, ringR[mq + 1], ringR[mq + 1] + 2.2, -0.04 * mq - 0.03, 0, 0]);
         }
         mq++;
