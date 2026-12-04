@@ -169,6 +169,7 @@ h3{font:400 clamp(27px,2.6vw,36px)/1.05 var(--serif);margin:0 0 10px;letter-spac
 .pcap{position:fixed;z-index:1;left:0;top:0;font:500 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:#000;border:1px solid var(--faint);padding:6px 8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s}
 .pcap.show{opacity:1}
 .tlnote{display:none}
+.mcap .n-short{display:none}
 @media (max-width: 760px){ .pcap{display:none} .tlnote{display:block;margin:14px 0 0;width:fit-content;max-width:100%;font:500 10.5px/1.45 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:#000;border:1px solid var(--faint);padding:7px 9px} .mcap{max-width:calc(100vw - 48px)} }
 #tapHint{transition:opacity .6s}
 #tapHint.gone{opacity:0}
@@ -353,6 +354,19 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
   .winlose h2{width:auto;max-width:none;padding-right:0}
   .closer{border-width:8px;padding:24px 20px 26px;transform:rotate(-1deg)}
 }
+@media (max-width: 760px){
+  .card{padding:14px 14px 14px 24px}
+  h3{font-size:23px;margin-bottom:6px}
+  .card p{font-size:14px;line-height:1.42}
+  .meta{margin-bottom:6px}
+  .stat{margin-top:10px !important;padding-top:8px}
+  .stat b{font-size:27px}
+  .chips{margin-top:8px;gap:5px}
+  .chips li{font-size:10.5px;padding:3px 6px}
+  .mcap{padding:6px 8px;font-size:10px;line-height:1.35}
+  .mcap .n-long{display:none} .mcap .n-short{display:inline}
+  .mcap b{font-size:11px;margin-bottom:2px}
+}
 .frozen .cue i{animation:none}
 /* ?static poster: no dwell, compact spacing so a full-page capture stays within browser limits */
 .poster .stick{position:relative;top:auto !important}
@@ -385,7 +399,7 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
   <button class="structure" id="metaBtn" type="button" aria-pressed="false" aria-label="Show structure: the hidden metatiles the hat tiling is built from" title="The hidden metatiles the hat tiling is built from"><span class="s-long">Show structure</span><span class="s-short">Structure</span></button>
 </nav>
 
-<div class="mcap" id="mcap" aria-hidden="true"><b id="mlabel">Tile(1, &radic;3): the hat, an einstein</b><span class="note"><svg class="swatch" viewBox="0 0 30 16" aria-hidden="true"><rect width="30" height="16" fill="#fff"/><path d="M3 4 L27 5 M2 8 L28 7 M3 12 L26 11 M4 5 L25 12 M5 11 L24 4" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span>Not my shapes: these are the hat's own public siblings. Mine stay in the envelope.</span></span></div>
+<div class="mcap" id="mcap" aria-hidden="true"><b id="mlabel">Tile(1, &radic;3): the hat, an einstein</b><span class="note"><svg class="swatch" viewBox="0 0 30 16" aria-hidden="true"><rect width="30" height="16" fill="#fff"/><path d="M3 4 L27 5 M2 8 L28 7 M3 12 L26 11 M4 5 L25 12 M5 11 L24 4" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span class="n-long">Not my shapes: these are the hat's own public siblings. Mine stay in the envelope.</span><span class="n-short">Public siblings, not my shapes.</span></span></div>
 <p class="pcap" id="pcap" aria-hidden="true">Each dashed ring is a month of the hunt &middot; <b id="hatN">1</b> hats<span id="tapHint"> &middot; <span id="tapVerb">tap</span> any hat</span></p>
 <main>
   <section class="hero" aria-labelledby="t">
@@ -1040,10 +1054,10 @@ function hatTiling(levels) {
 
   function size(force) {
     var w = innerWidth, h = POSTER ? root.scrollHeight : innerHeight;
-    if (!force && w === vw && Math.abs(h - vh) < 140) return false;
+    if (!force && w === vw && h === vh) return false;
     vw = w; vh = h; wide = vw >= 860; dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (vh * dpr > 30000) dpr = 30000 / vh;          // stay under the browser's canvas size limit
-    if (POSTER) cv.style.height = h + 'px';
+    cv.style.height = h + 'px';
     cw = cv.width = Math.round(vw * dpr); ch = cv.height = Math.round(vh * dpr);
     return true;
   }
@@ -1079,7 +1093,7 @@ function hatTiling(levels) {
       var ys = t - s._top, yu = t + e.offsetHeight - (s._h || s.offsetHeight) - s._top;
       if (yu < ys + 40) yu = ys + 40;
       var tp = e.classList.contains('morph-entry') ? topM : topC;
-      kfB.push([ys, defB, tp], [yu, defB, tp]);
+      kfB.push([ys, s._top, tp], [yu, s._top, tp]);
       if (isAi) {
         var r = ringR[mq];
         kf.push([ys, r, r + 2.2, -0.04 * mq, 1, 1]);
@@ -1411,9 +1425,17 @@ function hatTiling(levels) {
     if (key !== lastCap) { lastCap = key; pcap.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(yy) + 'px)'; }
   }
   var spineFill = document.getElementById('spineFill');
+  var sticks = allEntries.map(function (e) { return e.querySelector('.stick'); });
   function spine() {
     var p = FROZEN ? 1 : clamp((scrollY + innerHeight * 0.5 - tlTop) / tlH, 0, 1);
     spineFill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+    // phones: a card fades out as it leaves its pinned spot, so it never lingers over the diagram
+    var fade = !FROZEN && vw < 761, H = innerHeight, tops = fade ? sticks.map(function (st) { return st.getBoundingClientRect().top; }) : null;
+    sticks.forEach(function (st, q) {
+      var o = 1;
+      if (fade) { var t = tops[q]; if (t < st._top - 2 && t > -H) o = clamp(1 - (st._top - t) / (H * 0.2), 0, 1); }
+      if (o !== st._o) { st._o = o; st.style.opacity = o === 1 ? '' : o.toFixed(3); }
+    });
   }
 
   // ---------- loop ----------
