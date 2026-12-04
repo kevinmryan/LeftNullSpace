@@ -168,6 +168,8 @@ h3{font:400 clamp(27px,2.6vw,36px)/1.05 var(--serif);margin:0 0 10px;letter-spac
 /* plane caption */
 .pcap{position:fixed;z-index:1;left:0;top:0;font:500 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:#000;border:1px solid var(--faint);padding:6px 8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s}
 .pcap.show{opacity:1}
+.tapchip{position:fixed;z-index:1;left:0;top:0;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#000;background:var(--gold-hi);padding:7px 9px;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
+.tapchip.show{opacity:1}
 .tlnote{display:none}
 .mcap .n-short{display:none}
 @media (max-width: 760px){ .pcap{display:none} .tlnote{display:block;margin:14px 0 0;width:fit-content;max-width:100%;font:500 10.5px/1.45 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:#000;border:1px solid var(--faint);padding:7px 9px} .mcap{max-width:calc(100vw - 48px)} }
@@ -316,7 +318,7 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
   .entry{margin-bottom:calc(var(--vh) * 12)}
   .entry::after{height:calc(var(--vh) * 30)}
   .entry.morph-entry::after{height:calc(var(--vh) * 30)}
-  .entry.morph-entry{margin-bottom:calc(var(--vh) * 150)}
+  .entry.morph-entry{margin-bottom:calc(var(--vh) * 200)}
   .morphfig .panels{gap:8px}
   .card{padding:16px 14px 16px 26px}
   .card::before{width:8px}
@@ -368,6 +370,13 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
   .mcap .n-long{display:none} .mcap .n-short{display:inline}
   .mcap b{font-size:11px;margin-bottom:2px}
 }
+@media (max-width: 760px){
+  .frozen:not(.poster) .stick{position:relative;top:auto !important}
+  .stats h2{background:#000;width:fit-content;padding:4px 10px 6px 0;box-shadow:0 0 24px 14px #000}
+  .howai-head{background:#000}
+  .toast{bottom:auto;top:calc(var(--barh) + env(safe-area-inset-top) + 10px);transform:translate(-50%,-12px)}
+  .toast.show{transform:translate(-50%,0)}
+}
 .frozen .cue i{animation:none}
 /* ?static poster: no dwell, compact spacing so a full-page capture stays within browser limits */
 .poster .stick{position:relative;top:auto !important}
@@ -404,13 +413,14 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 
 <div class="mcap" id="mcap" aria-hidden="true"><b id="mlabel">Tile(1, &radic;3): the hat, an einstein</b><span class="note"><svg class="swatch" viewBox="0 0 30 16" aria-hidden="true"><rect width="30" height="16" fill="#fff"/><path d="M3 4 L27 5 M2 8 L28 7 M3 12 L26 11 M4 5 L25 12 M5 11 L24 4" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span class="n-long">Not my shapes: these are the hat's own public siblings. Mine stay in the envelope.</span><span class="n-short">Public siblings, not my shapes.</span></span></div>
 <p class="pcap" id="pcap" aria-hidden="true">Each dashed ring is a month of the hunt &middot; <b id="hatN">1</b> hats<span id="tapHint"> &middot; <span id="tapVerb">tap</span> any hat</span></p>
+<div class="tapchip" id="tapChip" aria-hidden="true"><span id="tapChipT">Tap a hat</span></div>
 <main>
   <section class="hero" aria-labelledby="t">
     <p class="kicker"><span>leftnull.space / einstein</span><span><b>Kevin Ryan</b></span><span>Started July 2026</span></p>
     <h1 id="t">My hunt for the next <em>einstein</em></h1>
     <p class="oneliner">One tile. Infinite floor. Never repeats.</p>
     <p class="lead">In July 2026 I started looking, with a laptop, a small team of Claude AI agents, a lot of SAT solvers, and a rule that nothing counts until it's proven. I don't grind through the arithmetic by hand; I design the system that does, and make sure it can't fool me. My job is to run the team: decide who checks whom, what counts as proof, and when to stop and ask.</p>
-    <div class="cues"><p class="cue" style="margin:0"><i></i>Scroll: every entry lays down a ring of tiles</p><a class="jump" href="#now" id="jumpNow">Jump to now &darr;</a></div>
+    <div class="cues"><p class="cue" style="margin:0"><i></i>Scroll: every entry lays down a ring of tiles</p></div>
   </section>
 
   <section class="primer" aria-labelledby="what">
@@ -1064,22 +1074,29 @@ function hatTiling(levels) {
     cw = cv.width = Math.round(vw * dpr); ch = cv.height = Math.round(vh * dpr);
     return true;
   }
+  var lvhProbe = document.createElement('div');
+  lvhProbe.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:100vh;height:100lvh;pointer-events:none;visibility:hidden';
+  document.body.appendChild(lvhProbe);
   function absTop(el) { return el.getBoundingClientRect().top + scrollY; }
   function visible(e) { return e.offsetParent !== null; }
   // keep each sticky card on screen: below the bar on desktop, below the plane on phones
+  function phonePin(h, Hx) { return Math.max(barH + Math.round(Hx * 0.3), Hx - h - 16); }
   function pinCards() {
     var H = innerHeight;
     barH = document.querySelector('.bar').offsetHeight;
     allEntries.forEach(function (e) {
       var s = e.querySelector('.stick'); if (FROZEN) { s.style.top = ''; s._top = barH + 22; return; }
       var h = s.offsetHeight, top;
-      if (vw < 761) top = Math.max(barH + 8, H - h - 16);
+      if (vw < 761) top = phonePin(h, H);
       else top = Math.max(barH + 12, Math.min(barH + 28, H - h - 16));
       s.style.top = top + 'px'; s._top = top; s._h = h;
     });
+    // gaps are sized for the LARGEST viewport (browser toolbars hidden) so a toolbar showing or hiding never
+    // changes document positions; with toolbars showing the gap is just a little roomier than needed
+    var HL = Math.max(H, lvhProbe.offsetHeight || 0);
     allEntries.forEach(function (e, q) {
       var nx = allEntries[q + 1], mb = '';
-      if (!FROZEN && vw < 761 && nx && !e.classList.contains('morph-entry')) mb = Math.round(Math.max(H * 0.12, nx.querySelector('.stick')._top - barH + 6)) + 'px';
+      if (!FROZEN && vw < 761 && nx && !e.classList.contains('morph-entry')) mb = Math.round(Math.max(HL * 0.12, phonePin(nx.querySelector('.stick')._h, HL) - barH + 6)) + 'px';
       if (e.style.marginBottom !== mb) e.style.marginBottom = mb;
     });
   }
@@ -1093,7 +1110,7 @@ function hatTiling(levels) {
     var mq = 0, defB = clamp(tops[Math.floor(tops.length / 2)] || H * 0.5, H * 0.42, H * 0.56);
     var topC = barH + 10, topM = topC;
     topM = barH + (mcap.offsetHeight || 80) + 12;
-    kfB = [[0, defB, topC], [absTop(tlhead) - H * 0.2, defB, topC]];
+    kfB = [[0, H * 0.3, topC], [absTop(primer) - H * 0.3, H * 0.3, topC], [absTop(tlhead) - H * 0.2, defB, topC]];
     allEntries.forEach(function (e) {
       var isAi = e.classList.contains('ai');
       var s = e.querySelector('.stick'), t = absTop(e);
@@ -1113,8 +1130,8 @@ function hatTiling(levels) {
           if (vw < 761) {
             // phones: the card grows the first ring, then scrolls away; the morph plays alone in the gap after it,
             // with its caption under the diagram, and ends before the next card rises into view
-            var g0 = yu + H * 0.25, g1 = t + e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom) - H * 0.95;
-            if (g1 < g0 + H * 0.5) g1 = g0 + H * 0.5;
+            var g0 = yu + H * 0.8, g1 = t + e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom) - H * 0.95;
+            if (g1 < g0 + H * 0.9) g1 = g0 + H * 0.9;
             at = function (p) { return p <= 0.14 ? ys + (yu - ys) * p / 0.14 : p <= 0.24 ? yu + (g0 - yu) * (p - 0.14) / 0.1 : g0 + (g1 - g0) * (p - 0.24) / 0.76; };
             var mB = H - (mcap.offsetHeight || 60) - 28;
             kfB.push([yu + H * 0.12, mB, topC], [g1, mB, topC]);
@@ -1128,7 +1145,7 @@ function hatTiling(levels) {
           kf.push([at(0.75), r1, r1 + 2.2, 0, 0, 0, 90, 0]);
           kf.push([at(0.94), r1, r1 + 2.2, 0, 0, 0, 30, 0]);
           kf.push([at(1), r1, r1 + 2.2, -0.03, 0, 0, 30, 0]);
-          morphWin = [at(vw < 761 ? 0.22 : 0.16), at(0.97)];
+          morphWin = [at(vw < 761 ? 0.235 : 0.16), at(0.97)];
         } else {
           kf.push([ys, ringR[mq], ringR[mq] + 2.2, -0.04 * mq, 0, 0]);
           kf.push([yu, ringR[mq + 1], ringR[mq + 1] + 2.2, -0.04 * mq - 0.03, 0, 0]);
@@ -1228,7 +1245,7 @@ function hatTiling(levels) {
     if (!FROZEN && (cur.th > 30.05 || cur.per > 0.005)) { drawMorph(A); placedNow = mDraw.length; return; }
     // hats: once growth pauses (R unchanged since the last frame), paint them once into an offscreen
     // cache and just blit it while the camera pans, zooms or rotates; otherwise draw them live
-    var settled = !POSTER && !FROZEN && R === lastR && !(rip >= 0);
+    var settled = !POSTER && !FROZEN && R === lastR;
     lastR = R;
     if (settled) {
       if (!hc || hc.R !== R || camScale > hc.S || camScale < hc.S * 0.7 || hc.dpr !== dpr) buildCache(R, nowT);
@@ -1236,13 +1253,29 @@ function hatTiling(levels) {
       var Mc = mulM(A, hc.inv); ctx.setTransform(Mc[0], Mc[3], Mc[1], Mc[4], Mc[2], Mc[5]);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(hc.cv, 0, 0);
-      if (picked >= 0) {
-        var Mk = mulM(A, hats[picked].T); ctx.setTransform(Mk[0], Mk[3], Mk[1], Mk[4], Mk[2], Mk[5]);
-        ctx.globalAlpha = 1; ctx.fillStyle = GOLDHI; ctx.fill(hatPath);
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr / base; ctx.stroke(hatPath);
-      }
-    } else paintHats(A, R, Rr, lim, rip, nowT, picked);
+    } else paintHats(A, R, Rr, lim, -1, nowT, -1);
     overlays(A, R, nowT);
+    selection(A, R, rip);
+  }
+  // the tapped hat and its ripple sit on top of everything, structure layer included
+  function selection(A, R, rip) {
+    var base = 0.5 * camScale, Rl = FROZEN ? REND + 0.1 : R + 0.5;
+    if (rip >= 0 && ripple) {
+      ctx.strokeStyle = GOLDHI; ctx.lineWidth = 2.5 * dpr / base;
+      for (var n = 0; n < N; n++) {
+        var i = order[n]; if (dj[i] > Rl) break;
+        var band = Math.abs(Math.hypot(cx[i] - ripple.x, cy[i] - ripple.y) - rip * 26);
+        if (band >= 1.6) continue;
+        var M = mulM(A, hats[i].T); ctx.setTransform(M[0], M[3], M[1], M[4], M[2], M[5]);
+        ctx.globalAlpha = (1 - band / 1.6) * (1 - rip / 1.8); ctx.stroke(hatPath);
+      }
+    }
+    if (picked >= 0) {
+      var Mk = mulM(A, hats[picked].T); ctx.setTransform(Mk[0], Mk[3], Mk[1], Mk[4], Mk[2], Mk[5]);
+      ctx.globalAlpha = 1; ctx.fillStyle = GOLDHI; ctx.fill(hatPath);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr / base; ctx.stroke(hatPath);
+    }
+    ctx.globalAlpha = 1;
   }
   var lastR = -1, hc = null;
   function buildCache(R, nowT) {
@@ -1384,16 +1417,23 @@ function hatTiling(levels) {
       }
     }
     ctx.globalAlpha = 1;
-    // one-time invitation: a hat near the middle of the tiling glows twice
+    // invitation, repeated until the first tap: a hat glows twice, a touch ring ripples out of it, and a label points at it
     if (pulse && pulse.t0) {
       var pt = (nowT - pulse.t0) / 1000;
-      if (pt > 2.6) { pulse = null; tapState.pulsed = true; }
+      if (pt > 2.6) { endPulse(); }
       else if (pulse.i >= 0) {
         var Mp = mulM(A, hats[pulse.i].T), pa = Math.pow(Math.sin(Math.PI * Math.min(pt / 1.3, 2)), 2);
         ctx.setTransform(Mp[0], Mp[3], Mp[1], Mp[4], Mp[2], Mp[5]);
         ctx.globalAlpha = 0.85 * pa; ctx.fillStyle = GOLDHI; ctx.fill(hatPath);
         ctx.globalAlpha = pa; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr / (0.5 * camScale); ctx.stroke(hatPath);
+        var hx = A[0] * cx[pulse.i] + A[1] * cy[pulse.i] + A[2], hy = A[3] * cx[pulse.i] + A[4] * cy[pulse.i] + A[5], f = (pt % 1.3) / 1.3;
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.9 * (1 - f); ctx.strokeStyle = GOLDHI; ctx.lineWidth = 2 * dpr;
+        ctx.beginPath(); ctx.arc(hx, hy, (8 + 30 * f) * dpr, 0, Math.PI * 2); ctx.stroke();
         ctx.globalAlpha = 1;
+        var cwid = tapChip.offsetWidth || 110, chx = clamp(hx / dpr + 26, 8, vw - cwid - 8), chy = hy / dpr - 13;
+        if (chx < hx / dpr + 10 && chx + cwid > hx / dpr - 10) chy = hy / dpr + 30;   // no room on the right: sit below the hat
+        tapChip.style.transform = 'translate(' + Math.round(chx) + 'px,' + Math.round(chy) + 'px)';
+        tapChip.classList.add('show');
       }
     }
     // live hat count
@@ -1403,10 +1443,14 @@ function hatTiling(levels) {
   }
   var pcap = document.getElementById('pcap'), hatN = document.getElementById('hatN'), lastN = -1, lastCap = '';
   // ---------- "tap any hat" discoverability ----------
-  var tapState = { done: false, pulsed: false }, pulse = null;
+  var tapState = { done: false, n: 0, lastEnd: -1e9 }, pulse = null, tapChip = document.getElementById('tapChip');
+  function endPulse() {
+    pulse = null; tapState.n++; tapState.lastEnd = performance.now(); tapChip.classList.remove('show');
+    if (!tapState.done && tapState.n < 6) setTimeout(request, 7100);   // look again later, even if the page is idle
+  }
   try { tapState.done = sessionStorage.getItem('einsteinTapped') === '1'; } catch (e) {}
   var hoverable = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (hoverable) document.getElementById('tapVerb').textContent = 'click';
+  if (hoverable) { document.getElementById('tapVerb').textContent = 'click'; document.getElementById('tapChipT').textContent = 'Click a hat'; }
   if (tapState.done) document.getElementById('tapHint').classList.add('gone');
   function startPulse() {
     // the placed hat closest to the middle of the visible disc, other than the gold origin
@@ -1415,7 +1459,7 @@ function hatTiling(levels) {
     pulse = { i: best, t0: performance.now() }; request();
   }
   function markTapped() {
-    tapState.done = true; pulse = null;
+    tapState.done = true; pulse = null; tapChip.classList.remove('show');
     try { sessionStorage.setItem('einsteinTapped', '1'); } catch (e) {}
     document.getElementById('tapHint').classList.add('gone');
   }
@@ -1425,11 +1469,11 @@ function hatTiling(levels) {
     var show = !inMorph && y > tlTop - innerHeight * 0.6 && y < tlEnd - innerHeight * 0.4;
     pcap.classList.toggle('show', show);
     // wait until the plane has settled (and isn't mid-morph) so the glow lands on a hat that stays put
-    if (show && !tapState.done && !tapState.pulsed && !pulse && !RM && cur.R > R0 + 1 && Math.abs(tgt.R - cur.R) < 0.03 && Math.abs(tgt.side - cur.side) < 0.01 && !(cur.th > 30) && !(cur.per > 0)) startPulse();
+    if (show && !tapState.done && tapState.n < 6 && performance.now() - tapState.lastEnd > 7000 && !pulse && !RM && cur.R > R0 + 1 && Math.abs(tgt.R - cur.R) < 0.03 && Math.abs(tgt.side - cur.side) < 0.01 && !(cur.th > 30) && !(cur.per > 0)) startPulse();
     mcap.classList.toggle('show', inMorph);
     if (inMorph) {
       var ml = morphLabel(); if (ml !== lastML) { lastML = ml; mlabel.textContent = ml; }
-      var mw = mcap.offsetWidth || 300, mxp = clamp(camPx - mw / 2, 8, vw - mw - 8), myp = Math.min(vh - (mcap.offsetHeight || 60) - 10, camPy + Math.max(discR, 60) + 14);
+      var mw = mcap.offsetWidth || 300, mxp = clamp(camPx - mw / 2, 8, vw - mw - 8), myp = Math.min(vh - (mcap.offsetHeight || 60) - 10, camPy + Math.max(discR, 60) * (wide ? 1 : 1.12) + (wide ? 14 : 18));
       if (!wide) mxp = clamp(mxp, 36, vw - mw - 12);
       mcap.style.transform = 'translate(' + Math.round(mxp) + 'px,' + Math.round(myp) + 'px)';
     }
@@ -1479,14 +1523,6 @@ function hatTiling(levels) {
     metaOn = !metaOn; metaBtn.setAttribute('aria-pressed', metaOn ? 'true' : 'false');
     toast(metaOn ? 'H, T, P, F: the hidden metatiles the hat tiling is built from' : 'structure hidden'); request();
   });
-  // jump to the live entry
-  document.getElementById('jumpNow').addEventListener('click', function (ev) {
-    if (!liveEntry || !visible(liveEntry)) return;
-    ev.preventDefault();
-    var y = liveEntry._ys != null ? liveEntry._ys + 4 : absTop(liveEntry) - barH - 20;
-    window.scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
-    var c = liveEntry.querySelector('.card'); if (c) { c.setAttribute('tabindex', '-1'); setTimeout(function () { c.focus({ preventScroll: true }); }, RM ? 0 : 900); }
-  });
 
   // tap the plane: pick the hat under your finger, send a ripple out
   var downAt = null;
@@ -1533,7 +1569,11 @@ function hatTiling(levels) {
       seal.setAttribute('aria-label', open ? 'Close the envelope' : 'Wax seal: open the envelope');
       letter.setAttribute('aria-hidden', open ? 'false' : 'true');
       clearTimeout(envT); clearTimeout(quipT);
-      if (open) { seal.classList.remove('say'); envT = setTimeout(function () { setEnv(false); }, RM ? 7000 : 8000); }
+      if (open) {
+        var lr = letter.getBoundingClientRect(), lift = parseFloat(getComputedStyle(letter).getPropertyValue('--lift')) || 118;
+        var willTop = lr.top - 0.131 * lr.height - lift, bh = document.querySelector('.bar').offsetHeight;
+        if (willTop < bh + 12) window.scrollBy({ top: willTop - bh - 12, behavior: RM ? 'auto' : 'smooth' });
+        seal.classList.remove('say'); envT = setTimeout(function () { setEnv(false); }, RM ? 7000 : 8000); }
       else quipT = setTimeout(function () { poke(seal); }, RM ? 400 : 1350);
     }
     seal.addEventListener('click', function () { setEnv(!env.classList.contains('open')); });
