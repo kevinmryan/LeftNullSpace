@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Einstein Hunt · Kevin Ryan</title>
+<meta name="description" content="One tile. Infinite floor. Never repeats. I'm hunting for the next one.">
+<meta name="author" content="Kevin Ryan">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://leftnull.space/einstein/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="leftnull.space">
+<meta property="og:title" content="The Einstein Hunt · Kevin Ryan">
+<meta property="og:description" content="One tile. Infinite floor. Never repeats. I'm hunting for the next one.">
+<meta property="og:url" content="https://leftnull.space/einstein/">
+<meta property="og:image" content="https://leftnull.space/einstein/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A gold hat tile on black, with the line: One tile. Infinite floor. Never repeats.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Einstein Hunt · Kevin Ryan">
+<meta name="twitter:description" content="One tile. Infinite floor. Never repeats. I'm hunting for the next one.">
+<meta name="twitter:image" content="https://leftnull.space/einstein/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vh:1vh;
+  --bg:#000; --fg:#fff; --gold:#8E793E; --gold-hi:#C9A94F;
+  --dim:rgba(255,255,255,.74); --faint:rgba(255,255,255,.18);
+  --serif:"Instrument Serif", "Times New Roman", serif;
+  --sans:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --gutter:clamp(16px, 5vw, 72px);
+  --barh:52px;
+  --spx:calc(var(--gutter) + 10px);
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);font:400 16px/1.6 var(--sans);overflow-x:hidden}
+a{color:inherit}
+button{font:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#plane{position:fixed;left:0;top:0;width:100vw;height:calc(var(--vh) * 100);z-index:0;display:block;touch-action:pan-y}
+.poster #plane{position:absolute;height:auto}
+main{position:relative;z-index:1;pointer-events:none}
+main a, main button, .card, .box, .tactics, .stats, .closer, .envelope, .lineage{pointer-events:auto}
+
+/* top bar: solid, one row: home link + structure toggle */
+.bar{position:fixed;z-index:6;left:0;right:0;top:0;height:calc(var(--barh) + env(safe-area-inset-top));display:flex;align-items:center;gap:14px;
+  padding:env(safe-area-inset-top) var(--gutter) 0;background:#000;border-bottom:1px solid var(--faint);
+  font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.bar a.home-l{text-decoration:none;color:var(--dim);padding:10px 0;display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.bar a.home-l svg{width:16px;height:16px;flex:none}
+.bar a.home-l:hover,.bar a.home-l:focus-visible{color:var(--fg)}
+.bar .structure{margin-left:auto;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg);background:#000;border:0;padding:0 11px;height:32px;cursor:pointer;white-space:nowrap}
+.bar .structure{border:1px solid rgba(255,255,255,.5);flex:none}
+.bar .structure[aria-pressed="true"]{background:var(--gold);border-color:var(--gold)}
+.bar button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.bar .s-short{display:none}
+
+/* hero */
+.hero{min-height:calc(var(--vh) * 100);display:grid;align-content:end;padding:calc(var(--barh) + 40px) var(--gutter) calc(var(--vh) * 6);position:relative}
+.kicker{font:500 12px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 16px;display:flex;flex-wrap:wrap;gap:0 18px}
+.kicker span:first-child{color:var(--gold-hi)}
+.kicker b{color:var(--fg);font-weight:500}
+h1{font:400 clamp(54px, 9.4vw, 148px)/.9 var(--serif);letter-spacing:-.02em;margin:0;max-width:10ch}
+h1 em{color:var(--gold-hi)}
+.oneliner{font:400 clamp(22px,2.3vw,32px)/1.2 var(--serif);margin:18px 0 0}
+.lead{max-width:38em;color:var(--dim);font-size:clamp(15.5px,1.25vw,18px);margin:16px 0 0}
+.cues{margin-top:24px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.cue{display:flex;align-items:center;gap:12px}
+.cue i{display:inline-block;width:1px;height:30px;background:var(--fg);transform-origin:top;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.jump{color:var(--gold-hi);text-decoration:none;border-bottom:1px solid rgba(201,169,79,.5);padding:6px 0}
+.jump:hover,.jump:focus-visible{color:#fff;border-color:#fff}
+
+/* boxes */
+.box{background:rgba(0,0,0,.86);border:1px solid var(--faint)}
+h2{font:400 clamp(38px,4.8vw,68px)/1 var(--serif);margin:0 0 16px;letter-spacing:-.01em}
+.primer{padding:calc(var(--vh) * 16) var(--gutter) calc(var(--vh) * 12)}
+.primer .box{max-width:560px;padding:28px 28px 30px}
+.primer p{color:var(--dim);margin:0 0 14px}
+.primer p b{color:var(--fg);font-weight:500}
+.primer p.q{color:var(--fg);font:400 24px/1.25 var(--serif);margin-top:18px}
+.lineage{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lineage li{border-top:1px solid var(--faint);padding-top:12px;font:400 11px/1.4 var(--mono);color:var(--dim)}
+.lineage svg{display:block;width:100%;height:50px;margin-bottom:10px;overflow:visible}
+.lineage b{display:block;color:var(--fg);font-weight:500;font-size:12px;margin-bottom:2px;text-transform:uppercase;letter-spacing:.06em}
+.lineage .next b{color:var(--gold-hi)}
+
+/* timeline */
+.tlsec{position:relative;padding-bottom:calc(var(--vh) * 12)}
+.tlhead{padding:calc(var(--vh) * 10) var(--gutter) calc(var(--vh) * 14)}
+.tlhead .box{max-width:620px;padding:24px 26px 26px}
+.tlhead p{margin:0 0 12px;color:var(--dim)}
+.tlhead p.range{margin:0;font:500 12px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg)}
+.tlwrap{position:relative}
+.timeline{list-style:none;margin:0;padding:0 var(--gutter) 0 calc(var(--spx) + 34px);position:relative}
+.spine{position:absolute;left:var(--spx);top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.26)}
+.spine i{position:absolute;inset:0;background:var(--fg);transform-origin:top;transform:scaleY(0)}
+.entry{position:relative;margin-bottom:calc(var(--vh) * 16)}
+/* the dwell: an in-flow spacer, because a sticky card can't travel into its parent's padding */
+.entry::after{content:"";display:block;height:calc(var(--vh) * 34)}
+.stick{position:sticky;top:calc(var(--barh) + 22px)}
+.mdiv{position:absolute;left:calc(-34px - 1px);top:-58px;transform:translateX(-50%);font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg);background:#000;border:1px solid rgba(255,255,255,.5);padding:5px 7px;white-space:nowrap}
+.mdiv{display:none}
+.mdiv.md-all{display:block}
+.node{position:absolute;left:calc(-34px - 7px);top:22px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .4s}
+.entry.on .node{transform:scale(1.3)}
+.entry[data-mood="breakthrough"] .node{background:var(--gold-hi)}
+.entry.ai .node{border-radius:0;transform:rotate(45deg) scale(.9)}
+.entry.ai.on .node{transform:rotate(45deg) scale(1.15)}
+.entry.live .node::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--gold-hi);animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@keyframes pulse{50%{opacity:.25}}
+.card{position:relative;width:min(470px,100%);background:#000;border:1px solid var(--faint);padding:22px 24px 22px 38px;transition:border-color .5s}
+.card>*{transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1)}
+.js .entry:not(.seen) .card>*{opacity:0;transform:translateY(14px)}
+.entry.on .card{border-color:rgba(255,255,255,.5)}
+.card::before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:10px;background:var(--fg)}
+.entry[data-mood="breakthrough"] .card::before{background:var(--gold)}
+.entry[data-mood="milestone"] .card::before{background:linear-gradient(var(--gold) 0 18px,#fff 18px)}
+.entry[data-mood="deadend"] .card::before{background:repeating-linear-gradient(180deg,#777 0 8px,transparent 8px 14px)}
+.entry[data-mood="falsealarm"] .card::before{background:repeating-linear-gradient(180deg,#fff 0 3px,transparent 3px 7px)}
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font:500 11.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px;color:var(--dim)}
+.meta time{color:var(--fg);font-size:13px}
+.meta .livelbl{color:#000;background:var(--gold-hi);padding:3px 6px;font-size:10.5px;letter-spacing:.12em}
+.meta .mood{margin-left:auto;color:var(--dim)}
+.entry[data-mood="breakthrough"] .mood{color:var(--gold-hi)}
+h3{font:400 clamp(27px,2.6vw,36px)/1.05 var(--serif);margin:0 0 10px;letter-spacing:-.005em}
+.card p{margin:0;color:var(--dim);font-size:15.5px}
+.stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:16px !important;padding-top:14px;border-top:1px solid var(--faint)}
+.stat b{font:400 clamp(34px,3.6vw,48px)/1 var(--serif);color:var(--fg);white-space:nowrap}
+.stat b.long{font-size:clamp(26px,2.6vw,34px)}
+.entry[data-mood="breakthrough"] .stat b{color:var(--gold-hi)}
+.stat span{font:400 12px/1.35 var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.05em;flex:1 1 12em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}
+.chips li{list-style:none;font:400 11px/1.3 var(--mono);color:var(--dim);border:1px solid var(--faint);padding:5px 7px}
+
+/* AI strategy entries: white scaffold cards, right-hand lane */
+.entry.ai .card{background:#fff;color:#000;border-color:#fff;margin-left:auto}
+.entry.ai .card::before{background:#000}
+.entry.ai .card::after{content:"";position:absolute;left:-1px;top:-1px;width:10px;height:10px;background:var(--gold)}
+.entry.ai .card p,.entry.ai .stat span,.entry.ai .meta,.entry.ai .mood{color:rgba(0,0,0,.72)}
+.entry.ai .meta time{color:#000}
+.entry.ai .stat{border-top-color:rgba(0,0,0,.16)}
+.entry.ai .stat b{color:#000}
+.entry.ai .chips li{color:rgba(0,0,0,.7);border-color:rgba(0,0,0,.2)}
+.entry.ai .stick::after{content:"";position:absolute;top:29px;left:-30px;right:min(470px,100%);border-top:1px dashed rgba(255,255,255,.55)}
+
+
+/* the Tile(a, b) moment on the first entry */
+.entry.morph-entry::after{height:calc(var(--vh) * 165)}
+.mcap{position:fixed;z-index:1;left:0;top:0;max-width:min(430px, calc(100vw - 24px));font:500 10.5px/1.45 var(--mono);letter-spacing:.06em;color:var(--dim);background:#000;border:1px solid var(--gold);padding:8px 10px;pointer-events:none;opacity:0;transition:opacity .35s}
+.mcap.show{opacity:1}
+.mcap b{display:block;color:#fff;font-weight:500;font-size:12px;letter-spacing:.04em;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.mcap .note{display:flex;align-items:center;gap:8px}
+.swatch{flex:none;display:inline-block;width:30px;height:16px}
+.morphfig{display:none;margin:22px 0 0;max-width:640px;background:#000;border:1px solid var(--faint);padding:16px}
+.frozen .morphfig{display:block}
+.morphfig .panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.morphfig svg.p{display:block;width:100%;aspect-ratio:1;border:1px solid var(--faint)}
+.morphfig figcaption,.morphfig .pc{font:400 11px/1.4 var(--mono);color:var(--dim);margin-top:6px}
+.morphfig .pc b{color:#fff;font-weight:500}
+.morphfig figcaption{display:flex;gap:10px;align-items:center;margin-top:14px;color:#fff}
+/* plane caption */
+.pcap{position:fixed;z-index:1;left:0;top:0;font:500 10.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:#000;border:1px solid var(--faint);padding:6px 8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s}
+.pcap.show{opacity:1}
+@media (max-width: 760px){ .pcap{max-width:calc(100vw - 48px);white-space:normal} .mcap{max-width:calc(100vw - 48px)} }
+#tapHint{transition:opacity .6s}
+#tapHint.gone{opacity:0}
+.pcap b{color:var(--fg);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* envelope */
+.envsec{padding:calc(var(--vh) * 10) var(--gutter) calc(var(--vh) * 18);display:grid;justify-items:center}
+.envelope{position:relative;width:min(560px,100%);aspect-ratio:1.4;background:#f3efe6;color:#111;box-shadow:0 24px 60px rgba(0,0,0,.6);transform:rotate(-2deg);
+  display:grid;align-content:end;padding:28px 30px;overflow:hidden}
+.envelope::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:#e8e2d4;clip-path:polygon(0 0,100% 0,50% 100%);border-bottom:1px solid rgba(0,0,0,.1)}
+.envelope h2{position:relative;font-size:clamp(28px,3.6vw,42px);margin:0 0 8px;color:#111}
+.envelope p{position:relative;margin:0;color:#333;font-size:15.5px;max-width:30em}
+.envelope .undated{position:absolute;right:16px;bottom:14px;font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(0,0,0,.55)}
+.seal{position:absolute;left:50%;top:46%;width:86px;height:86px;margin:-43px 0 0 -43px;border:0;padding:0;background:none;cursor:pointer;z-index:2}
+.seal svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.seal:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:50%}
+.seal.wig{animation:wig .5s cubic-bezier(.3,.6,.3,1)}
+@keyframes wig{0%,100%{transform:none}20%{transform:rotate(-14deg) scale(1.06)}45%{transform:rotate(10deg)}70%{transform:rotate(-6deg)}}
+.seal[data-say]::after{content:attr(data-say);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:#000;color:#fff;padding:6px 8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.seal.say::after{opacity:1}
+.envhint{margin-top:24px;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg);background:#000;border:1px solid var(--faint);padding:8px 10px}
+
+/* how I hunt with AI */
+.howai{padding:calc(var(--vh) * 6) var(--gutter) calc(var(--vh) * 10)}
+.howai-head{max-width:720px;padding:28px 30px}
+.howai-head .kick{font:500 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-hi);margin:0 0 14px}
+.howai-head h2{font-size:clamp(50px,7vw,108px);line-height:.92;margin-bottom:18px}
+.howai-head p{color:var(--dim);margin:0;font-size:17px}
+.howai-head p em{color:var(--fg)}
+.tactics{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:t}
+.tactics li{background:#fff;color:#000;padding:20px 20px 18px;position:relative;display:flex;flex-direction:column;counter-increment:t}
+.tactics .mt{width:46px;height:34px;display:block;margin-bottom:12px;overflow:visible}
+.tactics .mt polygon{fill:none;stroke:#000;stroke-width:.32;stroke-linejoin:round}
+.tactics li:nth-child(odd) .mt polygon{fill:var(--gold)}
+.tactics li::after{content:counter(t);position:absolute;right:16px;top:12px;font:400 34px/1 var(--serif);color:rgba(0,0,0,.22)}
+.tactics h3{font-size:26px;margin-bottom:8px}
+.tactics p{margin:0 0 14px;color:rgba(0,0,0,.74);font-size:14.5px;line-height:1.5}
+.tactics .ts{margin-top:auto;padding-top:12px;border-top:1px solid rgba(0,0,0,.15);font:500 11.5px/1.4 var(--mono);color:#000;letter-spacing:.02em}
+.scaffnote{margin:16px 0 0;font:400 11.5px/1.5 var(--mono);color:var(--dim);background:#000;display:inline-block;padding:6px 8px}
+
+/* stats */
+.stats{padding:calc(var(--vh) * 14) var(--gutter) 0}
+.stats h2{max-width:14ch}
+.stats h3{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 10px;background:#000;display:inline-block;padding:6px 8px}
+.stats dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border:1px solid rgba(255,255,255,.42);background:rgba(0,0,0,.9)}
+.stats dl>div{padding:22px 20px 24px;border-left:1px solid var(--faint);border-top:1px solid var(--faint);display:flex;flex-direction:column}
+.stats dl>div:nth-child(4n+1){border-left:0}
+.stats dl>div:nth-child(-n+4){border-top:0}
+.stats dd{margin:0 0 8px;font:400 clamp(38px,4.4vw,64px)/1 var(--serif);font-variant-numeric:tabular-nums;order:-1}
+.stats dt{font:400 12px/1.4 var(--mono);color:var(--dim);letter-spacing:.02em}
+.stats .main dl>div:first-child dd,.stats .main dl>div:last-child dd{color:var(--gold-hi)}
+.stats .ai{margin-top:28px}
+.stats .ai dl{background:#fff;border-color:#fff;grid-template-columns:repeat(6,minmax(0,1fr))}
+.stats .ai dl>div{border-color:rgba(0,0,0,.14);border-top:0}
+.stats .ai dl>div:nth-child(4n+1){border-left:1px solid rgba(0,0,0,.14)}
+.stats .ai dl>div:first-child{border-left:0}
+.stats .ai dd{color:#000;font-size:clamp(32px,3.2vw,48px)}
+.stats .ai dt{color:rgba(0,0,0,.7)}
+
+/* win or lose: calm, black, three plain items */
+.winlose{padding:calc(var(--vh) * 16) var(--gutter) 0;max-width:1240px}
+.winlose h2,.winlose .wl-intro,.winlose .wl-list{background:#000}
+.winlose h2{width:fit-content;padding-right:12px;max-width:18ch}
+.winlose .wl-intro{color:var(--dim);font-size:17px;margin:0 0 22px;max-width:40em;width:fit-content}
+.winlose .wl-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.42)}
+.winlose .wl-list li{padding:20px 22px 22px 0;margin-right:22px;border-right:1px solid var(--faint)}
+.winlose .wl-list li:last-child{border-right:0;margin-right:0}
+.winlose .wl-list h3{font-size:26px;margin:0 0 8px}
+.winlose .wl-list p{margin:0;color:var(--dim);font-size:15px;line-height:1.55}
+/* closer */
+.closer-wrap{padding:calc(var(--vh) * 18) var(--gutter) calc(var(--vh) * 14)}
+.closer{max-width:640px;background:#000;border:10px solid var(--fg);padding:30px 30px 32px;transform:rotate(-1.5deg)}
+.closer p{color:var(--dim);margin:0 0 14px;font-size:17px;line-height:1.7}
+.closer p strong{color:var(--fg);font-weight:500}
+.closer .under{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px;padding:0;list-style:none}
+.closer .under li button{font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:#fff;color:#000;border:0;padding:8px 10px;cursor:pointer;position:relative;text-align:left}
+.closer .under li button.wig{animation:wig .45s}
+.closer .under li button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.closer .sig{font:500 12px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi);margin-top:18px}
+.home{display:inline-flex;align-items:center;gap:12px;margin-top:40px;font:500 13px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg);text-decoration:none;border:1px solid rgba(255,255,255,.6);padding:14px 16px;background:#000}
+.home svg{width:20px;height:20px}
+.home:hover rect,.home:focus-visible rect{fill:var(--gold)}
+.home:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+footer{position:relative;z-index:1;padding:0 var(--gutter) 40px;font:400 12px/1.6 var(--mono);color:rgba(255,255,255,.66);max-width:900px}
+footer p{margin:0 0 10px;background:#000;display:inline-block;padding:2px 0}
+footer a{color:#fff;text-underline-offset:3px}
+footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.toast{position:fixed;z-index:7;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;
+  font:500 12px/1.35 var(--mono);letter-spacing:.04em;background:#000;border:1px solid var(--gold);color:var(--fg);padding:10px 14px;transition:.3s;pointer-events:none;width:max-content;max-width:calc(100vw - 24px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width: 1100px){
+  .tactics{grid-template-columns:1fr 1fr}
+  .stats .ai dl{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stats .ai dl>div:nth-child(4n+1){border-left:1px solid rgba(0,0,0,.14)}
+  .stats .ai dl>div:nth-child(3n+1){border-left:0}
+  .stats .ai dl>div:nth-child(n+4){border-top:1px solid rgba(0,0,0,.14)}
+}
+@media (max-width: 760px){
+  :root{--spx:14px;--barh:50px}
+  .bar{gap:8px;padding-left:12px;padding-right:12px}
+  .bar .s-long{display:none}
+  .bar .s-short{display:inline}
+  .bar .structure{padding:0 10px;font-size:10.5px;height:32px}
+  .hero{padding-top:calc(var(--vh) * 30);padding-bottom:calc(var(--vh) * 4)}
+  .kicker{font-size:11px;gap:0 12px;margin-bottom:12px}
+  .lead{font-size:15px;line-height:1.5}
+  .cues{margin-top:18px}
+  .lineage{grid-template-columns:repeat(2,1fr);gap:16px 12px}
+  .primer{padding-top:calc(var(--vh) * 40)}
+  .primer .box{padding:22px 20px 24px}
+  .tlhead .box{padding:20px}
+  .timeline{padding:0 12px 0 calc(var(--spx) + 22px)}
+  .node{left:calc(-22px - 7px)}
+  .mdiv{left:-29px;transform:none}
+  .entry{margin-bottom:calc(var(--vh) * 12)}
+  .entry::after{height:calc(var(--vh) * 30)}
+  .entry.morph-entry::after{height:calc(var(--vh) * 150)}
+  .morphfig .panels{gap:8px}
+  .card{padding:16px 14px 16px 26px}
+  .card::before{width:8px}
+  .meta{font-size:10.5px;margin-bottom:8px}
+  .meta time{font-size:12px}
+  h3{font-size:25px;margin-bottom:8px}
+  .card p{font-size:14.5px;line-height:1.48}
+  .stat{margin-top:12px !important;padding-top:10px}
+  .stat b{font-size:30px}
+  .stat b.long{font-size:24px}
+  .entry.ai .stick::after{display:none}
+  .envelope{aspect-ratio:auto;min-height:300px;padding:24px 20px;padding-top:160px}
+  .envelope::before{height:110px}
+  .seal{top:110px}
+  .tactics{grid-template-columns:1fr}
+  .howai-head{padding:22px 20px}
+  .stats dl,.stats .ai dl{grid-template-columns:1fr 1fr}
+  .stats dl>div{padding:16px 14px 18px}
+  .stats dl>div:nth-child(n){border-left:1px solid var(--faint);border-top:1px solid var(--faint)}
+  .stats dl>div:nth-child(odd){border-left:0}
+  .stats dl>div:nth-child(-n+2){border-top:0}
+  .stats .ai dl>div:nth-child(n){border-left:1px solid rgba(0,0,0,.14);border-top:1px solid rgba(0,0,0,.14)}
+  .stats .ai dl>div:nth-child(odd){border-left:0}
+  .stats .ai dl>div:nth-child(-n+2){border-top:0}
+  .winlose .wl-list{grid-template-columns:1fr}
+  .winlose .wl-list li{padding:18px 0;margin-right:0;border-right:0;border-bottom:1px solid var(--faint)}
+  .winlose .wl-list li:last-child{border-bottom:0}
+  /* phones: give the whole section a solid black panel so the tiling never shows behind the heading */
+  .winlose{position:relative;z-index:2;background:#000;box-shadow:0 -48px 36px 12px #000;padding-top:28px;margin-top:calc(var(--vh) * 12)}
+  .winlose h2{width:auto;max-width:none;padding-right:0}
+  .closer{border-width:8px;padding:24px 20px 26px;transform:rotate(-1deg)}
+}
+.frozen .cue i{animation:none}
+/* ?static poster: no dwell, compact spacing so a full-page capture stays within browser limits */
+.poster .stick{position:relative;top:auto !important}
+.poster .entry{margin-bottom:64px}
+.poster .entry::after{display:none}
+.poster .primer{padding-top:80px;padding-bottom:40px}
+.poster .tlhead{padding-top:60px;padding-bottom:90px}
+.poster .tlsec{padding-bottom:40px}
+.poster .envsec{padding-top:40px;padding-bottom:80px}
+.poster .stats{padding-top:80px}
+.poster .closer-wrap{padding-top:100px;padding-bottom:80px}
+.poster .winlose{padding-top:80px}
+.poster .hero{min-height:0;padding-top:140px}
+.poster .pcap,.poster .mcap,.frozen .mcap{display:none}
+.frozen .entry.morph-entry::after{height:calc(var(--vh) * 34)}
+.frozen .entry.morph-entry .stick{position:relative;top:auto !important}
+@media (min-width: 761px){ .poster .entry.ai{margin-top:-300px} .poster .entry.ai + .entry.ai{margin-top:0} .poster .entry.ai .mdiv{display:none} }
+@media (prefers-reduced-motion: reduce){
+  .card,.card>*,.toast,.pcap{transition:none}
+  .seal.wig,.closer .under li button.wig{animation:none}
+  .cue i,.entry.live .node::after{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="plane" aria-hidden="true"></canvas>
+
+<nav class="bar" aria-label="Page">
+  <a class="home-l" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="3" width="9" height="14" transform="rotate(-25 10 10)" fill="#8E793E" stroke="#fff" stroke-width="2"/></svg><span class="hl-text">leftnull.space</span></a>
+  <button class="structure" id="metaBtn" type="button" aria-pressed="false" aria-label="Show structure: the hidden metatiles the hat tiling is built from" title="The hidden metatiles the hat tiling is built from"><span class="s-long">Show structure</span><span class="s-short">Structure</span></button>
+</nav>
+
+<div class="mcap" id="mcap" aria-hidden="true"><b id="mlabel">Tile(1, &radic;3): the hat, an einstein</b><span class="note"><svg class="swatch" viewBox="0 0 30 16" aria-hidden="true"><rect width="30" height="16" fill="#fff"/><path d="M3 4 L27 5 M2 8 L28 7 M3 12 L26 11 M4 5 L25 12 M5 11 L24 4" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span>Not my shapes: these are the hat's own public siblings. Mine stay in the envelope.</span></span></div>
+<p class="pcap" id="pcap" aria-hidden="true">Each dashed ring is a month of the hunt &middot; <b id="hatN">1</b> hats<span id="tapHint"> &middot; <span id="tapVerb">tap</span> any hat</span></p>
+<main>
+  <section class="hero" aria-labelledby="t">
+    <p class="kicker"><span>leftnull.space / einstein</span><span><b>Kevin Ryan</b></span><span>Started July 2026</span></p>
+    <h1 id="t">My hunt for the next <em>einstein</em></h1>
+    <p class="oneliner">One tile. Infinite floor. Never repeats.</p>
+    <p class="lead">In July 2026 I started looking, with a laptop, a small team of Claude AI agents, a lot of SAT solvers, and a rule that nothing counts until it's proven. I don't grind through the arithmetic by hand; I design the system that does, and make sure it can't fool me. My job is to run the team: decide who checks whom, what counts as proof, and when to stop and ask.</p>
+    <div class="cues"><p class="cue" style="margin:0"><i></i>Scroll: every entry lays down a ring of tiles</p><a class="jump" href="#now" id="jumpNow">Jump to now &darr;</a></div>
+  </section>
+
+  <section class="primer" aria-labelledby="what">
+    <div class="box">
+      <h2 id="what">Wait, what's an einstein?</h2>
+      <p>In late 2022 a retired print technician named David Smith was cutting shapes out of paper and found something mathematicians had chased for decades: an <b>einstein</b>. That's German for “one stone”, not the physicist. It's a single tile that covers an infinite floor with no gaps, but in a pattern that <b>never</b> repeats.</p>
+      <p>Penrose famously did it in the 1970s with <b>two</b> tiles. Smith's “hat”, proven in 2023 with Joseph Samuel Myers, Craig Kaplan and Chaim Goodman-Strauss, did it with one. A couple of months later the same team found the “spectre”, which pulls it off without even needing its own mirror image.</p>
+      <p class="q">So einsteins exist. Are there more of them, and could I find the next one?</p>
+      <ul class="lineage">
+        <li><svg viewBox="-0.2 -1.1 3.9 2.2" aria-hidden="true"><polygon points="0,0 1.309,0.951 1.618,0 1.309,-0.951" fill="none" stroke="#fff" stroke-width=".07"/><polygon points="3.5,0 2.191,0.951 2.5,0 2.191,-0.951" fill="none" stroke="#fff" stroke-width=".07"/></svg><b>1970s</b>Penrose. Two tiles.</li>
+        <li><svg viewBox="-0.3 -0.3 6.6 4.9" aria-hidden="true"><polygon points="1.5,0.866 2.5,0.866 3,0 4.5,0.866 4.5,2.598 5.5,2.598 6,3.464 4.5,4.33 3,3.464 2.5,4.33 0.5,4.33 0,3.464 1.5,2.598" fill="#8E793E" stroke="#fff" stroke-width=".16"/></svg><b>2023</b>The hat. One tile.</li>
+        <li><svg viewBox="-0.5 -0.5 5.7 4.3" aria-hidden="true"><path d="M0.866 0.866 C1.199 1.146 1.533 0.586 1.866 0.866 C1.790 0.437 2.442 0.429 2.366 0.000 C2.515 0.409 3.083 0.091 3.232 0.500 C3.512 0.833 2.952 1.167 3.232 1.500 C3.565 1.780 3.899 1.220 4.232 1.500 C4.641 1.649 4.323 2.217 4.732 2.366 C4.303 2.290 4.295 2.942 3.866 2.866 C3.437 2.942 3.429 2.290 3.000 2.366 C2.591 2.515 2.909 3.083 2.500 3.232 C2.167 3.512 1.833 2.952 1.500 3.232 C1.167 2.952 0.833 3.512 0.500 3.232 C0.091 3.083 0.409 2.515 0.000 2.366 C0.429 2.442 0.437 1.790 0.866 1.866 C0.586 1.533 1.146 1.199 0.866 0.866Z" fill="none" stroke="#fff" stroke-width=".12"/></svg><b>May 2023</b>The spectre. No mirror image needed.</li>
+        <li class="next"><svg viewBox="0 0 60 40" aria-hidden="true"><rect x="2" y="6" width="56" height="28" fill="none" stroke="#C9A94F" stroke-width="2" stroke-dasharray="5 4"/><text x="30" y="27" text-anchor="middle" fill="#C9A94F" font-family="Instrument Serif, serif" font-size="22">?</text></svg><b>Next?</b>The one I'm hunting for.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="tlsec" aria-labelledby="hunt">
+    <div class="tlhead"><div class="box"><h2 id="hunt">The hunt so far</h2><p>This page is the story so far: the false alarms, the retractions, the tricks I use to keep a room full of AIs honest, and the afternoon the laptop ran out of battery mid-proof.</p><p class="range">July 2026 to now</p></div></div>
+    <div class="tlwrap">
+      <div class="spine" aria-hidden="true"><i id="spineFill"></i></div>
+      <ol class="timeline" id="timeline">
+        <li class="entry morph-entry" data-mood="milestone" data-month="Jul">
+          <span class="mdiv md-all" aria-hidden="true">Jul 2026</span>
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-07-10">10 Jul 2026</time><span class="mood">milestone</span></p>
+            <h3>I found what's already known, then went wide</h3>
+            <p>Before hunting anything new, my tools had to rediscover the known einsteins, the hat and the turtle, completely on their own. They found them in the first days, and nothing else. Then the search went wide fast: millions of shapes, every one either proven to tile in a repeating pattern or proven unable to tile at all. In one sweep the only survivor was a known einstein, turning up unannounced. That's the best sanity check you can get.</p>
+            <p class="stat"><b class="long">hat + turtle</b><span>rediscovered blind</span></p>
+            <ul class="chips"><li>millions of shapes settled by proof in the first fortnight</li><li>0 new einsteins</li></ul>
+          </article></div>
+          <figure class="morphfig"><div class="panels"><div><svg class="p" viewBox="-4.4 -4.4 8.8 8.8" aria-hidden="true"><path d="M-1.946 -1.083L-2.196 -1.516L-1.946 -1.949L-2.696 -2.382L-3.446 -1.949L-3.696 -2.382L-4.196 -2.382L-4.196 -1.516L-3.446 -1.083L-3.696 -0.650L-3.446 -0.217L-3.196 0.217L-2.696 0.217L-2.696 -0.650Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-0.446 -1.949L-0.696 -2.382L-0.446 -2.815L-1.196 -3.248L-1.946 -2.815L-2.196 -3.248L-2.696 -3.248L-2.696 -2.382L-1.946 -1.949L-2.196 -1.516L-1.946 -1.083L-1.696 -0.650L-1.196 -0.650L-1.196 -1.516Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M2.554 -1.949L2.304 -2.382L2.554 -2.815L1.804 -3.248L1.054 -2.815L0.804 -3.248L0.304 -3.248L0.304 -2.382L1.054 -1.949L0.804 -1.516L1.054 -1.083L1.304 -0.650L1.804 -0.650L1.804 -1.516Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-0.446 -1.083L-0.696 -0.650L-1.196 -0.650L-1.196 0.217L-0.446 0.650L-0.696 1.083L-0.446 1.516L0.304 1.083L0.304 0.217L0.804 0.217L1.054 -0.217L1.304 -0.650L1.054 -1.083L0.304 -0.650Z" fill="#8E793E" stroke="#fff" stroke-width=".05"/><path d="M1.054 -1.949L0.804 -1.516L1.054 -1.083L0.304 -0.650L-0.446 -1.083L-0.696 -0.650L-1.196 -0.650L-1.196 -1.516L-0.446 -1.949L-0.696 -2.382L-0.446 -2.815L-0.196 -3.248L0.304 -3.248L0.304 -2.382Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-3.446 0.650L-3.696 1.083L-4.196 1.083L-4.196 1.949L-3.446 2.382L-3.696 2.815L-3.446 3.248L-2.696 2.815L-2.696 1.949L-2.196 1.949L-1.946 1.516L-1.696 1.083L-1.946 0.650L-2.696 1.083Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-1.196 2.815L-0.696 2.815L-0.446 3.248L0.304 2.815L0.304 1.949L0.804 1.949L1.054 1.516L0.304 1.083L-0.446 1.516L-0.696 1.083L-1.196 1.083L-1.696 1.083L-1.946 1.516L-1.196 1.949Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-2.696 1.949L-2.196 1.949L-1.946 1.516L-1.196 1.949L-1.196 2.815L-0.696 2.815L-0.446 3.248L-1.196 3.681L-1.946 3.248L-2.196 3.681L-2.696 3.681L-3.196 3.681L-3.446 3.248L-2.696 2.815Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-1.196 -0.650L-1.696 -0.650L-1.946 -1.083L-2.696 -0.650L-2.696 0.217L-3.196 0.217L-3.446 0.650L-2.696 1.083L-1.946 0.650L-1.696 1.083L-1.196 1.083L-0.696 1.083L-0.446 0.650L-1.196 0.217Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-0.446 -2.815L-0.196 -3.248L0.304 -3.248L0.304 -4.114L-0.446 -4.547L-0.196 -4.980L-0.446 -5.413L-1.196 -4.980L-1.196 -4.114L-1.696 -4.114L-1.946 -3.681L-2.196 -3.248L-1.946 -2.815L-1.196 -3.248Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M2.554 0.650L2.804 0.217L3.304 0.217L3.304 -0.650L2.554 -1.083L2.804 -1.516L2.554 -1.949L1.804 -1.516L1.804 -0.650L1.304 -0.650L1.054 -0.217L0.804 0.217L1.054 0.650L1.804 0.217Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M2.554 1.516L2.304 1.083L2.554 0.650L1.804 0.217L1.054 0.650L0.804 0.217L0.304 0.217L0.304 1.083L1.054 1.516L0.804 1.949L1.054 2.382L1.304 2.815L1.804 2.815L1.804 1.949Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-0.446 3.248L-0.196 3.681L-0.446 4.114L0.304 4.547L1.054 4.114L1.304 4.547L1.804 4.547L1.804 3.681L1.054 3.248L1.304 2.815L1.054 2.382L0.804 1.949L0.304 1.949L0.304 2.815Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M4.054 -2.815L3.804 -3.248L4.054 -3.681L3.304 -4.114L2.554 -3.681L2.304 -4.114L1.804 -4.114L1.804 -3.248L2.554 -2.815L2.304 -2.382L2.554 -1.949L2.804 -1.516L3.304 -1.516L3.304 -2.382Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M3.304 1.949L2.804 1.949L2.554 1.516L1.804 1.949L1.804 2.815L1.304 2.815L1.054 3.248L1.804 3.681L2.554 3.248L2.804 3.681L3.304 3.681L3.804 3.681L4.054 3.248L3.304 2.815Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M4.804 -0.650L4.304 -0.650L4.054 -1.083L3.304 -0.650L3.304 0.217L2.804 0.217L2.554 0.650L3.304 1.083L4.054 0.650L4.304 1.083L4.804 1.083L5.304 1.083L5.554 0.650L4.804 0.217Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M4.054 0.650L4.304 1.083L4.804 1.083L4.804 1.949L4.054 2.382L4.304 2.815L4.054 3.248L3.304 2.815L3.304 1.949L2.804 1.949L2.554 1.516L2.304 1.083L2.554 0.650L3.304 1.083Z" fill="none" stroke="#fff" stroke-width=".05"/></svg><p class="pc"><b>Tile(1, &radic;3)</b>: the hat, an einstein</p></div><div><svg class="p" viewBox="-4.4 -4.4 8.8 8.8" aria-hidden="true"><path d="M-2.130 -1.230L-2.517 -1.901L-2.130 -2.571L-2.517 -2.795L-2.905 -2.571L-3.292 -3.242L-4.067 -3.242L-4.067 -2.795L-3.679 -2.571L-4.067 -1.901L-3.679 -1.230L-3.292 -0.559L-2.517 -0.559L-2.517 -1.006Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-0.581 -1.230L-0.968 -1.901L-0.581 -2.571L-0.968 -2.795L-1.356 -2.571L-1.743 -3.242L-2.517 -3.242L-2.517 -2.795L-2.130 -2.571L-2.517 -1.901L-2.130 -1.230L-1.743 -0.559L-0.968 -0.559L-0.968 -1.006Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M2.517 -1.230L2.130 -1.901L2.517 -2.571L2.130 -2.795L1.743 -2.571L1.356 -3.242L0.581 -3.242L0.581 -2.795L0.968 -2.571L0.581 -1.901L0.968 -1.230L1.356 -0.559L2.130 -0.559L2.130 -1.006Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M0.194 -1.230L-0.194 -0.559L-0.968 -0.559L-0.968 -0.112L-0.581 0.112L-0.968 0.783L-0.581 1.453L-0.194 1.230L-0.194 0.783L0.581 0.783L0.968 0.112L1.356 -0.559L0.968 -1.230L0.581 -1.006Z" fill="#8E793E" stroke="#fff" stroke-width=".05"/><path d="M0.968 -2.571L0.581 -1.901L0.968 -1.230L0.581 -1.006L0.194 -1.230L-0.194 -0.559L-0.968 -0.559L-0.968 -1.006L-0.581 -1.230L-0.968 -1.901L-0.581 -2.571L-0.194 -3.242L0.581 -3.242L0.581 -2.795Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-3.679 0.112L-4.067 0.783L-4.841 0.783L-4.841 1.230L-4.454 1.453L-4.841 2.124L-4.454 2.795L-4.067 2.571L-4.067 2.124L-3.292 2.124L-2.905 1.453L-2.517 0.783L-2.905 0.112L-3.292 0.335Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-2.517 2.124L-1.743 2.124L-1.356 2.795L-0.968 2.571L-0.968 2.124L-0.194 2.124L0.194 1.453L-0.194 1.230L-0.581 1.453L-0.968 0.783L-1.743 0.783L-2.517 0.783L-2.905 1.453L-2.517 1.677Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-4.067 2.124L-3.292 2.124L-2.905 1.453L-2.517 1.677L-2.517 2.124L-1.743 2.124L-1.356 2.795L-1.743 3.019L-2.130 2.795L-2.517 3.466L-3.292 3.466L-4.067 3.466L-4.454 2.795L-4.067 2.571Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-0.968 -0.559L-1.743 -0.559L-2.130 -1.230L-2.517 -1.006L-2.517 -0.559L-3.292 -0.559L-3.679 0.112L-3.292 0.335L-2.905 0.112L-2.517 0.783L-1.743 0.783L-0.968 0.783L-0.581 0.112L-0.968 -0.112Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-0.581 -2.571L-0.194 -3.242L0.581 -3.242L0.581 -3.690L0.194 -3.913L0.581 -4.584L0.194 -5.255L-0.194 -5.031L-0.194 -4.584L-0.968 -4.584L-1.356 -3.913L-1.743 -3.242L-1.356 -2.571L-0.968 -2.795Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M1.743 1.453L2.130 0.783L2.905 0.783L2.905 0.335L2.517 0.112L2.905 -0.559L2.517 -1.230L2.130 -1.006L2.130 -0.559L1.356 -0.559L0.968 0.112L0.581 0.783L0.968 1.453L1.356 1.230Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M1.743 2.795L1.356 2.124L1.743 1.453L1.356 1.230L0.968 1.453L0.581 0.783L-0.194 0.783L-0.194 1.230L0.194 1.453L-0.194 2.124L0.194 2.795L0.581 3.466L1.356 3.466L1.356 3.019Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M-1.356 2.795L-0.968 3.466L-1.356 4.137L-0.968 4.360L-0.581 4.137L-0.194 4.808L0.581 4.808L0.581 4.360L0.194 4.137L0.581 3.466L0.194 2.795L-0.194 2.124L-0.968 2.124L-0.968 2.571Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M4.067 -1.230L3.679 -1.901L4.067 -2.571L3.679 -2.795L3.292 -2.571L2.905 -3.242L2.130 -3.242L2.130 -2.795L2.517 -2.571L2.130 -1.901L2.517 -1.230L2.905 -0.559L3.679 -0.559L3.679 -1.006Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M2.905 3.466L2.130 3.466L1.743 2.795L1.356 3.019L1.356 3.466L0.581 3.466L0.194 4.137L0.581 4.360L0.968 4.137L1.356 4.808L2.130 4.808L2.905 4.808L3.292 4.137L2.905 3.913Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M4.454 0.783L3.679 0.783L3.292 0.112L2.905 0.335L2.905 0.783L2.130 0.783L1.743 1.453L2.130 1.677L2.517 1.453L2.905 2.124L3.679 2.124L4.454 2.124L4.841 1.453L4.454 1.230Z" fill="none" stroke="#fff" stroke-width=".05"/><path d="M2.517 1.453L2.905 2.124L3.679 2.124L3.679 2.571L3.292 2.795L3.679 3.466L3.292 4.137L2.905 3.913L2.905 3.466L2.130 3.466L1.743 2.795L1.356 2.124L1.743 1.453L2.130 1.677Z" fill="none" stroke="#fff" stroke-width=".05"/></svg><p class="pc"><b>Tile(&radic;3, 1)</b>: the turtle, also an einstein</p></div><div><svg class="p" viewBox="-4.4 -4.4 8.8 8.8" aria-hidden="true"><path d="M2.500 0.000L3.500 0.000L4.000 -0.866L5.000 -0.866L5.500 0.000L5.000 0.866L4.000 0.866L3.000 0.866Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M1.500 1.732L2.500 1.732L3.000 0.866L4.000 0.866L4.500 1.732L4.000 2.598L3.000 2.598L2.000 2.598Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M0.500 3.464L1.500 3.464L2.000 2.598L3.000 2.598L3.500 3.464L3.000 4.330L2.000 4.330L1.000 4.330Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M1.000 -0.866L2.000 -0.866L2.500 -1.732L3.500 -1.732L4.000 -0.866L3.500 0.000L2.500 0.000L1.500 0.000Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M0.000 0.866L1.000 0.866L1.500 0.000L2.500 0.000L3.000 0.866L2.500 1.732L1.500 1.732L0.500 1.732Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-1.000 2.598L0.000 2.598L0.500 1.732L1.500 1.732L2.000 2.598L1.500 3.464L0.500 3.464L-0.500 3.464Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M0.500 -3.464L1.500 -3.464L2.000 -4.330L3.000 -4.330L3.500 -3.464L3.000 -2.598L2.000 -2.598L1.000 -2.598Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-0.500 -1.732L0.500 -1.732L1.000 -2.598L2.000 -2.598L2.500 -1.732L2.000 -0.866L1.000 -0.866L0.000 -0.866Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-1.500 0.000L-0.500 0.000L0.000 -0.866L1.000 -0.866L1.500 0.000L1.000 0.866L0.000 0.866L-1.000 0.866Z" fill="#8E793E" stroke="#fff" stroke-width=".05"/><path d="M-2.500 1.732L-1.500 1.732L-1.000 0.866L0.000 0.866L0.500 1.732L0.000 2.598L-1.000 2.598L-2.000 2.598Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-3.500 3.464L-2.500 3.464L-2.000 2.598L-1.000 2.598L-0.500 3.464L-1.000 4.330L-2.000 4.330L-3.000 4.330Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-2.000 -2.598L-1.000 -2.598L-0.500 -3.464L0.500 -3.464L1.000 -2.598L0.500 -1.732L-0.500 -1.732L-1.500 -1.732Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-3.000 -0.866L-2.000 -0.866L-1.500 -1.732L-0.500 -1.732L0.000 -0.866L-0.500 0.000L-1.500 0.000L-2.500 0.000Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-4.000 0.866L-3.000 0.866L-2.500 0.000L-1.500 0.000L-1.000 0.866L-1.500 1.732L-2.500 1.732L-3.500 1.732Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-3.500 -3.464L-2.500 -3.464L-2.000 -4.330L-1.000 -4.330L-0.500 -3.464L-1.000 -2.598L-2.000 -2.598L-3.000 -2.598Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-4.500 -1.732L-3.500 -1.732L-3.000 -2.598L-2.000 -2.598L-1.500 -1.732L-2.000 -0.866L-3.000 -0.866L-4.000 -0.866Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/><path d="M-5.500 0.000L-4.500 0.000L-4.000 -0.866L-3.000 -0.866L-2.500 0.000L-3.000 0.866L-4.000 0.866L-5.000 0.866Z" fill="rgba(255,255,255,.1)" stroke="#fff" stroke-width=".05"/></svg><p class="pc"><b>Tile(1, 0)</b>: the comet tiles periodically, so it is no einstein</p></div></div><figcaption><svg class="swatch" viewBox="0 0 30 16" aria-hidden="true"><rect width="30" height="16" fill="#fff"/><path d="M3 4 L27 5 M2 8 L28 7 M3 12 L26 11 M4 5 L25 12 M5 11 L24 4" stroke="#000" stroke-width="3" stroke-linecap="round" fill="none"/></svg><span>Not my shapes: these are the hat's own public siblings. Mine stay in the envelope.</span></figcaption></figure>
+        </li>
+        <li class="entry ai" data-mood="ai" data-month="Jul">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-07-14">14 Jul 2026</time><span class="mood">AI strategy</span></p>
+            <h3>I set two AIs against each other</h3>
+            <p>One Claude ran the searches; the other, in a separate chat, tried to tear down anything that survived, and I carried packages between them by hand. Neither one's word counted until the other had checked it. The very first round killed a fresh “discovery” the same day, and the search side re-verified the kill in a fraction of a second.</p>
+            <p class="stat"><b>1</b><span>“discovery” killed within hours of round one</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry" data-mood="falsealarm" data-month="Jul">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-07">Jul 2026</time><span class="mood">false alarm</span></p>
+            <h3>My week of retractions</h3>
+            <p>Survivors started appearing, and then dying. One “discovery” was flagged internally and retracted inside a single day. Once, I even retracted a retraction. And a few shapes I had marked “can't tile the plane” turned out to tile it after all: the arithmetic was fine, but one of my assumptions wasn't, so every old “no” got re-examined. The rule the whole project still runs on: nothing gets believed until it's been independently re-checked.</p>
+            <p class="stat"><b>5</b><span>retractions (and 1 un-retraction) in a single week</span></p>
+            <ul class="chips"><li>a handful of “dead” shapes resurrected</li><li>0 false announcements</li></ul>
+          </article></div>
+        </li>
+        <li class="entry ai" data-mood="ai" data-month="Jul">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-07-15">15 Jul 2026</time><span class="mood">AI strategy</span></p>
+            <h3>I made the agents keep a handbook</h3>
+            <p>An AI session can end at any moment: its memory fills up, the machine restarts, or I close the lid. So the agents keep a master handbook and a written “resume point”, as if every message might be their last. A brand-new session reads it and carries on mid-sentence: one command for handing off, one for picking up.</p>
+            <p class="stat"><b>~90</b><span>written checkpoints in the main handbook alone</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry" data-mood="milestone" data-month="Jul">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-07">Jul 2026</time><span class="mood">milestone</span></p>
+            <h3>I opened a second front</h3>
+            <p>Checking shapes one by one has limits, so I opened a second front and started attacking the problem from a completely different angle. Same rule as before: nothing dies without proof.</p>
+            <p class="stat"><b>26</b><span>campaigns by now, counting “AA” (I ran out of alphabet)</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry ai" data-mood="ai" data-month="Jul">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-07-26">26 Jul 2026</time><span class="mood">AI strategy</span></p>
+            <h3>My reviewing AI vetoed a shortcut</h3>
+            <p>The AI running the searches proposed a bookkeeping shortcut that would have quietly thrown away tens of thousands of candidates without actually proving them dead. The reviewing AI used the veto window I'd built into the process for exactly this, and struck it down. Its ruling, roughly: throwing those away would be exactly the failure this whole hunt is built to prevent.</p>
+            <p class="stat"><b class="long">tens of thousands</b><span>of candidates saved from an unproven cull</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry" data-mood="grind" data-month="Aug">
+          <span class="mdiv md-all" aria-hidden="true">Aug 2026</span>
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-08">Aug 2026</time><span class="mood">grind</span></p>
+            <h3>I waited sixteen hours for a shrug</h3>
+            <p>Some questions are just hard. One solver run churned for 16 hours through roughly 330 million search steps and came back with “can't tell”.</p>
+            <p class="stat"><b>16 h</b><span>single run</span></p>
+            <ul class="chips"><li>~330M search steps</li></ul>
+          </article></div>
+        </li>
+        <li class="entry" data-mood="falsealarm" data-month="Aug">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-08">Aug 2026</time><span class="mood">false alarm</span></p>
+            <h3>My “solution” had overlapping tiles</h3>
+            <p>A search proudly reported a solution. Then the agent's own exact re-check caught two tiles quietly overlapping: a blind spot in one of the tools. The “solution” was retracted on the spot, every earlier result was confirmed safe, and the blind spot became a permanent trap test.</p>
+            <p class="stat"><b>1</b><span>overlapping-tile bug caught before it mattered</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry" data-mood="breakthrough" data-month="Aug">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-08">Aug 2026</time><span class="mood">breakthrough</span></p>
+            <h3>My first theorem-backed filter</h3>
+            <p>The hunt got its first theorem-backed filter: a proof that lets the search skip work it previously had to grind through by brute force, settling those cases in seconds.</p>
+            <p class="stat"><b>1st</b><span>theorem-backed filter</span></p>
+            <ul class="chips"><li>a machine reboot mid-run, recovered with nothing lost</li></ul>
+          </article></div>
+        </li>
+        <li class="entry ai" data-mood="ai" data-month="Aug">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-08-21">21 Aug 2026</time><span class="mood">AI strategy</span></p>
+            <h3>I split the team into three seats</h3>
+            <p>The checker became its own AI session in its own folder. It is never allowed to look at the builder's code; it rebuilds every claim from the raw output, and two different programs have to agree. On 28 August I audited the checker itself, to make sure it was genuinely independent and not just agreeing. On 31 August I added a third seat, a theorist that predicts results and writes down in advance what would prove it wrong. It never runs the searches and can't read the results inbox.</p>
+            <p class="stat"><b>5 / 5</b><span>independence audit passed</span></p>
+            <ul class="chips"><li>230 parcels from the theory seat; every prediction registered before its data</li></ul>
+          </article></div>
+        </li>
+        <li class="entry" data-mood="milestone" data-month="Sep">
+          <span class="mdiv md-all" aria-hidden="true">Sep 2026</span>
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-09">Sep 2026</time><span class="mood">milestone</span></p>
+            <h3>I built my first wall</h3>
+            <p>A proof that closes off a whole region of the search in one stroke instead of shape by shape. It got checked from both sides and formally entered into the permanent record. It's a real result, though it isn't the einstein.</p>
+            <p class="stat"><b>1</b><span>region closed by proof</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry" data-mood="grind" data-month="Sep">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-09">Sep 2026</time><span class="mood">grind</span></p>
+            <h3>My longest sweep: eight days, self-healing</h3>
+            <p>The longest sweep yet ran for about eight days under a watchdog that restarted any worker that died, without ever double-counting. The theorist seat had registered its predictions before any of it ran. The measurements flatly disagreed with them, which is exactly why you write the predictions down first.</p>
+            <p class="stat"><b>~8 days</b><span>continuous</span></p>
+            <ul class="chips"><li>tens of thousands of cases in one sweep</li><li>pre-registered predictions proven wrong</li></ul>
+          </article></div>
+        </li>
+        <li class="entry" data-mood="deadend" data-month="Sep">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-09">Sep 2026</time><span class="mood">dead end</span></p>
+            <h3>A clean “no” from my theory desk</h3>
+            <p>About a month of pre-registered theory ended in a clean, certified negative: the ideas registered in advance didn't hold up. So the slow, safe way of doing things stays. Disappointing, but honest, and it closed a question for good.</p>
+            <p class="stat"><b>1</b><span>question closed with a certified “no”</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry" data-mood="falsealarm" data-month="Sep">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-09">Sep 2026</time><span class="mood">false alarm</span></p>
+            <h3>Confidently wrong, four times over</h3>
+            <p>First, the lead agent confidently told me the hunt was “closed”. It wasn't, and it had to rebuild the whole history from the primary records to prove that to itself. A few days later came one bad day: we re-discovered something already in my own notes, started a four-day computation that was 95% a replay of an old one, and found a finished result that had sat unread for sixteen days. The fixes: every big-picture claim must cite the record, and a “findings index” you search before you call anything new.</p>
+            <p class="stat"><b>95%</b><span>déjà vu in one four-day job</span></p>
+            <ul class="chips"><li>1 premature “hunt closed”</li><li>~56 h of redundant compute avoided (narrowly)</li></ul>
+          </article></div>
+        </li>
+        <li class="entry ai" data-mood="ai" data-month="Sep">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-09-19">19–22 Sep 2026</time><span class="mood">AI strategy</span></p>
+            <h3>My agents caught each other</h3>
+            <p>The checker found a hole in one of the theorist's proofs and repaired it before anything was recorded. Then the builder caught the checker signing off on two answers that didn't hold up, and the checker re-checked every answer of that kind it had ever given and owned the slip in writing. No human had to spot either one.</p>
+            <p class="stat"><b>2</b><span>bad sign-offs caught</span></p>
+            <ul class="chips"><li>1 unsound proof caught</li><li>every past answer of that kind re-checked</li></ul>
+          </article></div>
+        </li>
+        <li class="entry ai" data-mood="ai" data-month="Sep">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-09-26">26 Sep 2026</time><span class="mood">AI strategy</span></p>
+            <h3>No strongest model? I convened a jury</h3>
+            <p>The biggest results were waiting for my strongest model, and it wasn't available. So I switched to a jury: seven Claude Opus reviewers across the builder's and the checker's benches. Each sealed its checklist before opening the draft, and nothing went in unless they all agreed, word for word. Round two came back 6 of 7, so the text was fixed and re-checked until it was 7 of 7.</p>
+            <p class="stat"><b>7 / 7</b><span>after a 6 / 7 round two</span></p>
+            <ul class="chips"><li>checklists sealed before reading</li><li>35 h single run</li></ul>
+          </article></div>
+        </li>
+        <li class="entry" data-mood="milestone" data-month="Sep">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-09">Sep – Oct 2026</time><span class="mood">milestone</span></p>
+            <h3>Results season</h3>
+            <p>The machinery started paying out. In about five weeks, around fifteen results went into the permanent record, each one checked on both benches and entered only on my ruling. None of them is the einstein. All of them are real.</p>
+            <p class="stat"><b>~15</b><span>results entered in ~5 weeks</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry" data-mood="milestone" data-month="Sep">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-09">Sep 2026</time><span class="mood">milestone</span></p>
+            <h3>I changed direction</h3>
+            <p>Two months in, the record was big enough that I lost track of my own early plans. A July strategy note turned up again in an old Claude chat transcript, I carried it back to the team, and around the turn of the month we adopted it as the new direction. Write everything down, then make sure you can find it again.</p>
+            <p class="stat"><b>1</b><span>lost plan recovered and adopted</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry ai" data-mood="ai" data-month="Oct">
+          <span class="mdiv md-all" aria-hidden="true">Oct 2026</span>
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-10-01">1 Oct 2026</time><span class="mood">AI strategy</span></p>
+            <h3>Only wake me for the big stuff</h3>
+            <p>I found out something had sat waiting on me for 12 hours, and it pained me. So I tightened the rules: routine work runs on its own, notable events get one line in a shared log I skim, and only big results or course-changing decisions land in a “needs Kevin” folder.</p>
+            <p class="stat"><b>~30</b><span>decisions escalated to me in five months</span></p>
+            
+          </article></div>
+        </li>
+        <li class="entry" data-mood="grind" data-month="Oct">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-10">Oct 2026</time><span class="mood">grind</span></p>
+            <h3>My laptop hit 1% battery</h3>
+            <p>Early afternoon, deep in a run, the charger dropped out and the laptop hibernated for an hour and a half. Nothing was lost, but four checks had their clocks run out during the sleep. A check that runs out of time proves nothing, so each was marked “open, not a verdict” and re-run that afternoon. The agent miscounted the casualties at first (three, not four) and owned the correction within the half hour.</p>
+            <p class="stat"><b>1%</b><span>battery</span></p>
+            <ul class="chips"><li>90 min asleep</li><li>4 checks re-run, 4 settled</li></ul>
+          </article></div>
+        </li>
+        <li class="entry" data-mood="milestone" data-month="Oct">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-10">Oct 2026</time><span class="mood">milestone</span></p>
+            <h3>I closed a whole region</h3>
+            <p>The biggest single milestone so far. A large, carefully defined region of possible shapes was settled completely, and nothing in it survived. A clean, certified “no” is still a result, and it's going into a write-up.</p>
+            <p class="stat"><b>0</b><span>survivors</span></p>
+            <ul class="chips"><li>every candidate in it decided</li><li>two independent programs computed every case</li></ul>
+          </article></div>
+        </li>
+        <li class="entry" data-mood="milestone" data-month="Oct">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-10">Oct – Nov 2026</time><span class="mood">milestone</span></p>
+            <h3>Sprint, stopwatch, pause</h3>
+            <p>The busiest stretch of the hunt, peaking at 186 commits in a single day. I put the next big push on a fixed four-week clock so it couldn't drift forever. About 26 hours in, I hit pause: everything stopped cleanly, the clock frozen mid-count, every open thread handed off in writing. The pause lasted about a month.</p>
+            <p class="stat"><b>186</b><span>commits in one day (the record)</span></p>
+            <ul class="chips"><li>1,200+ commits in October alone</li><li>clock frozen ~26 h into 4 weeks</li><li>~1 month paused</li></ul>
+          </article></div>
+        </li>
+        <li class="entry ai" data-mood="ai" data-month="Nov">
+          <span class="mdiv md-all" aria-hidden="true">Nov 2026</span>
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-11-23">23 Nov 2026</time><span class="mood">AI strategy</span></p>
+            <h3>I gave every new line three reviewers</h3>
+            <p>Every new piece of code an agent writes gets about three reviewer agents: one checks correctness, one tries to break it, one checks the plumbing. Then fixes, then another review of just the changes. Second rule: measure the cost before promising a schedule. One “fast” prototype failed review because it could quietly give wrong answers, and it was rewritten before it ever counted.</p>
+            <p class="stat"><b>~3</b><span>reviewers per new piece</span></p>
+            <ul class="chips"><li>1 prototype bounced before it could mislead</li></ul>
+          </article></div>
+        </li>
+        <li class="entry" data-mood="breakthrough" data-month="Nov">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-11">Nov 2026</time><span class="mood">breakthrough</span></p>
+            <h3>I came back with fresh eyes and faster engines</h3>
+            <p>A strategy review and a speed check. A crew of AI agents rebuilt the slowest parts to run tens to hundreds of times faster. Then we spent days proving the fast version gave exactly the same answers as the slow one, re-deriving every past verdict of that kind already on record before trusting it.</p>
+            <p class="stat"><b class="long">828 / 828</b><span>past verdicts reproduced exactly</span></p>
+            <ul class="chips"><li>up to ~200× faster on some steps</li><li>0 mismatches</li></ul>
+          </article></div>
+        </li>
+        <li class="entry ai" data-mood="ai" data-month="Nov">
+          
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-11-24">24–27 Nov 2026</time><span class="mood">AI strategy</span></p>
+            <h3>The hunt ran without me</h3>
+            <p>I went away and left the AI team running the hunt on its own. A heartbeat woke the lead agent every three hours to check every job was alive, read the mail from the other seats, move the queue one step, and hand heavy lifting to helper agents. Standing orders: park any big decision until I'm back, and never kill a running process. That held for about three and a half days, until the team used up its weekly AI budget and sat politely idle until I returned.</p>
+            <p class="stat"><b class="long">~3½ days</b><span>running solo</span></p>
+            <ul class="chips"><li>a check-in every ~3 h</li><li>0 big decisions taken without me</li></ul>
+          </article></div>
+        </li>
+        <li class="entry live" id="now" data-mood="grind" data-month="Dec">
+          <span class="mdiv md-all" aria-hidden="true">Dec 2026</span>
+          <div class="stick"><span class="node" aria-hidden="true"></span>
+          <article class="card">
+            <p class="meta"><time datetime="2026-12">Dec 2026</time><span class="livelbl">Live now</span><span class="mood">grind</span></p>
+            <h3>Commit before you compare</h3>
+            <p>The biggest sweep yet is running now. Both independent AI checkers commit to their answers in sealed form before either sees the other's, so neither can be nudged by the other. The whole push has a hard stop before the year is out.</p>
+            <p class="stat"><b>0</b><span>new einsteins announced (so far)</span></p>
+            <ul class="chips"><li>hard stop before New Year</li></ul>
+          </article></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="envsec" aria-labelledby="env">
+    <div class="envelope">
+      <button class="seal" type="button" aria-label="Wax seal. It does not open."><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 C62 8 70 3 78 12 C88 20 96 30 95 44 C98 58 92 70 84 80 C74 92 62 96 50 96 C36 98 24 92 16 82 C6 72 2 60 5 46 C4 32 12 20 22 12 C30 5 40 2 50 4Z" fill="#8E793E"/><circle cx="50" cy="50" r="31" fill="none" stroke="#6b5a2c" stroke-width="3"/><g transform="translate(50 52) scale(5.2) translate(-3 -2.2)"><polygon points="1.5,0.866 2.5,0.866 3,0 4.5,0.866 4.5,2.598 5.5,2.598 6,3.464 4.5,4.33 3,3.464 2.5,4.33 0.5,4.33 0,3.464 1.5,2.598" fill="#C9A94F" stroke="#6b5a2c" stroke-width=".25"/></g></svg></button>
+      <h2 id="env">Something interesting happened</h2>
+      <p>Sometime this summer, something interesting happened. That's all I'm going to say until it has been checked to death, re-checked, and written up properly.</p>
+      <span class="undated" aria-hidden="true">undated &middot; sealed</span>
+    </div>
+    <p class="envhint">Poke the seal. It won't open.</p>
+  </section>
+
+  <section class="howai" aria-labelledby="hai">
+    <div class="box howai-head">
+      <p class="kick">the scaffolding</p>
+      <h2 id="hai">How I hunt with AI</h2>
+      <p>I don't hunt einsteins <em>by hand</em>. I run a small team of Claude agents, mostly Claude Opus, with Fable on the hardest theory calls, and my job is the boring, crucial part: deciding who checks whom, what counts as proof, and when a machine is allowed to say “done”. AIs are fast, tireless and occasionally, confidently wrong. Everything below is about getting the first two without the third.</p>
+    </div>
+    <ol class="tactics">
+      <li><svg class="mt" viewBox="-0.8 -0.3 5.6 4.9" aria-hidden="true"><polygon points="0,0 4,0 4.5,0.866 2.5,4.33 1.5,4.33 -0.5,0.866"/></svg><h3>Three seats, no shared code.</h3><p>A builder runs the searches, a checker reproduces every claim from raw output with its own independent code, and a theorist makes predictions. They talk only through numbered, checksummed parcels, and the checker is never allowed to read the builder's code.</p><p class="ts">3 AI seats · ~3,600 commits · ~900 parcels between builder and checker</p></li>
+      <li><svg class="mt" viewBox="-0.3 -0.3 3.6 3.2" aria-hidden="true"><polygon points="0,0 3,0 1.5,2.598"/></svg><h3>Rediscover before you discover.</h3><p>No new tool's output counts until it has found a known answer and tripped over a planted trap. Before the rebuilt engine was trusted, it had to reproduce every past verdict of that kind exactly, and every new piece of code gets about three reviewer agents before it runs.</p><p class="ts">828 / 828 past verdicts reproduced before the fast engine was trusted</p></li>
+      <li><svg class="mt" viewBox="-1.3 -0.3 5.6 2.4" aria-hidden="true"><polygon points="0,0 4,0 3,1.732 -1,1.732"/></svg><h3>Write the prediction down first.</h3><p>The theorist commits to what it expects, and to what would prove it wrong, before any data exists, and it physically can't see results early. For big comparisons, both checkers seal their answers before swapping. When a prediction fails, that's recorded as a result, not hidden.</p><p class="ts">230 parcels from the theory seat; every prediction registered before its data</p></li>
+      <li><svg class="mt" viewBox="-1.3 -0.3 5.1 2.4" aria-hidden="true"><polygon points="0,0 3,0 3.5,0.866 3,1.732 -1,1.732"/></svg><h3>Unanimous juries.</h3><p>Big results need a panel of independent AI reviewers to sign off unanimously, and each reviewer seals its checklist before it reads the draft, so it can't quietly grade to the answer. When my strongest model wasn't available, a jury of Opus reviewers stood in.</p><p class="ts">7 / 7 sign-off required for a result to enter the permanent record</p></li>
+      <li><svg class="mt" viewBox="-0.8 -0.3 5.6 4.9" aria-hidden="true"><polygon points="0,0 4,0 4.5,0.866 2.5,4.33 1.5,4.33 -0.5,0.866"/></svg><h3>Own it, in writing.</h3><p>Every slip gets written up by whoever made it: wrong timestamp, wrong count, wrong proof. Retractions are announced as loudly as claims. A check that ran out of time proves nothing, so it gets marked “re-run owed” until it's paid.</p><p class="ts">the shared log uses the word “owned” 400+ times · 12+ retractions · 0 false announcements</p></li>
+      <li><svg class="mt" viewBox="-0.3 -0.3 3.6 3.2" aria-hidden="true"><polygon points="0,0 3,0 1.5,2.598"/></svg><h3>Cite it or it didn’t happen.</h3><p>I caught an agent narrating the big picture confidently and wrong. Twice. Now every big-picture claim must cite a primary record, summaries never outrank the ledger, and anything new has to be searched for in the record before it can be called new. Even the clock is checked: agents read the system time instead of remembering it.</p><p class="ts">1 “findings index” built after the four-mistakes day</p></li>
+      <li><svg class="mt" viewBox="-1.3 -0.3 5.6 2.4" aria-hidden="true"><polygon points="0,0 4,0 3,1.732 -1,1.732"/></svg><h3>Sessions are mortal; notes aren’t.</h3><p>Every agent writes its resume point as if the next message might be its last. Then a fresh session runs one command to pick up exactly where the old one died, after a reboot, a full memory, or a laptop at 1%.</p><p class="ts">~90 written checkpoints in the main handbook · 250+ helper-agent runs in the lead seat</p></li>
+      <li><svg class="mt" viewBox="-1.3 -0.3 5.1 2.4" aria-hidden="true"><polygon points="0,0 3,0 3.5,0.866 3,1.732 -1,1.732"/></svg><h3>Only wake me for the big stuff.</h3><p>Routine work runs on its own, notable events get one line in a log I skim, and only big results or course-changing calls wait in a “needs Kevin” folder. The agents also have budgets: about 75% of the laptop (I need the rest), and any run over an hour is announced with its cost before it starts. They never kill a process themselves; they hand me the command.</p><p class="ts">~30 decisions escalated to me in five months · ~3½ days running solo while I was away</p></li>
+    </ol>
+    <p class="scaffnote">Behind this section: the H, T, P and F metatiles that hold every hat tiling together.</p>
+  </section>
+
+  <section class="stats" aria-labelledby="tally">
+    <h2 id="tally">The numbers so far</h2>
+    <div class="main"><h3>The hunt</h3><dl>
+      <div><dt>commits across the hunt (Jul–Dec 2026)</dt><dd>~3,600</dd></div>
+      <div><dt>candidate shapes and arrangements settled by proof</dt><dd>10M+</dd></div>
+      <div><dt>CPU-hours, on one laptop (rough estimate)</dt><dd>~10,000</dd></div>
+      <div><dt>of proofs, certificates and logs (100,000+ files)</dt><dd>43 GB</dd></div>
+      <div><dt>sealed hand-offs between independent checkers</dt><dd>~900</dd></div>
+      <div><dt>retractions, and 0 false announcements</dt><dd>12+</dd></div>
+      <div><dt>campaigns, counting “AA” (ran out of alphabet)</dt><dd>26</dd></div>
+      <div><dt>new einsteins announced… yet</dt><dd>0</dd></div>
+    </dl></div>
+    <div class="ai"><h3>The AI team</h3><dl>
+      <div><dt>AI seats (builder, checker, theorist), no shared code</dt><dd>3</dd></div>
+      <div><dt>helper-agent runs launched by the lead seat</dt><dd>250+</dd></div>
+      <div><dt>unanimous AI jury needed to enter a result</dt><dd>7 / 7</dd></div>
+      <div><dt>times the shared log says a slip was “owned”</dt><dd>400+</dd></div>
+      <div><dt>decisions escalated to me in five months</dt><dd>~30</dd></div>
+      <div><dt>days running solo while I was away, check-in every 3 h</dt><dd>~3½</dd></div>
+    </dl></div>
+  </section>
+
+  <section class="winlose" aria-labelledby="wl">
+    <h2 id="wl">Win or lose, here's what comes out of this</h2>
+    <p class="wl-intro">Even if no new einstein turns up, the hunt keeps producing things worth keeping:</p>
+    <ul class="wl-list">
+      <li><h3>Proven “no”s.</h3><p>Whole regions of the search settled by proof, with every certificate saved, so that once they're published nobody has to search them again. One of these is already drafted as a write-up.</p></li>
+      <li><h3>New theorems.</h3><p>About fifteen small, certified results so far. Some of them let the next search skip work it used to grind through by brute force.</p></li>
+      <li><h3>A way of doing math with AI.</h3><p>A tested, written-down routine for running a small team of AI agents on research that gets checked, re-checked, and is honest about its own mistakes.</p></li>
+    </ul>
+  </section>
+
+  <section class="closer-wrap" aria-labelledby="wont">
+    <div class="closer">
+      <h2 id="wont">What I won't tell you yet</h2>
+      <p>You may have noticed this page is suspiciously light on <em>which</em> shapes. That's on purpose. An einstein hunt is a race with an unknown number of runners, and the map of where I've already looked, plus where I haven't, is the most valuable thing I own right now.</p>
+      <p>So the specifics stay under wraps until there's a paper:</p>
+      <ul class="under"><li><button type="button">the shapes</button></li><li><button type="button">the search space</button></li><li><button type="button">the clever bits</button></li><li><button type="button">anything that might or might not be interesting</button></li></ul>
+      <p>What I <em>can</em> promise is that when something is announced here, it will already have been proven, re-proven by an independent check, and attacked by reviewers whose only job was to find holes in it. Until then: <strong>lots of numbers, plenty of drama, zero spoilers.</strong></p>
+      <p>If you're also hunting, hello! May the best tile win.</p>
+      <p class="sig">&mdash; Kevin Ryan</p>
+    </div>
+    <a class="home" href="/"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="3" width="9" height="14" transform="rotate(-25 10 10)" fill="#000" stroke="#fff" stroke-width="2"/></svg>Back to leftnull.space</a>
+  </section>
+</main>
+<footer><p>Further reading: the hat, D. Smith, J. S. Myers, C. S. Kaplan and C. Goodman-Strauss, “An aperiodic monotile” (<a href="https://arxiv.org/abs/2303.10798">arXiv:2303.10798</a>); the spectre, same authors, “A chiral aperiodic monotile” (<a href="https://arxiv.org/abs/2305.17743">arXiv:2305.17743</a>).</p><p>The tiling behind this page is a real hat tiling, generated live from its H, T, P and F metatile rules. Tap it anywhere.</p></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+function hatTiling(levels) {
+  const hr3 = Math.sqrt(3) / 2, PI = Math.PI;
+  const pt = (x, y) => ({ x, y });
+  const hexPt = (x, y) => pt(x + 0.5 * y, hr3 * y);
+  const inv = T => { const d = T[0] * T[4] - T[1] * T[3]; return [T[4] / d, -T[1] / d, (T[1] * T[5] - T[2] * T[4]) / d, -T[3] / d, T[0] / d, (T[2] * T[3] - T[0] * T[5]) / d]; };
+  const mul = (A, B) => [A[0] * B[0] + A[1] * B[3], A[0] * B[1] + A[1] * B[4], A[0] * B[2] + A[1] * B[5] + A[2], A[3] * B[0] + A[4] * B[3], A[3] * B[1] + A[4] * B[4], A[3] * B[2] + A[4] * B[5] + A[5]];
+  const padd = (p, q) => pt(p.x + q.x, p.y + q.y), psub = (p, q) => pt(p.x - q.x, p.y - q.y);
+  const trot = a => { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, s, c, 0]; };
+  const ttrans = (x, y) => [1, 0, x, 0, 1, y];
+  const rotAbout = (p, a) => mul(ttrans(p.x, p.y), mul(trot(a), ttrans(-p.x, -p.y)));
+  const tp = (M, P) => pt(M[0] * P.x + M[1] * P.y + M[2], M[3] * P.x + M[4] * P.y + M[5]);
+  const matchSeg = (p, q) => [q.x - p.x, p.y - q.y, p.x, q.y - p.y, q.x - p.x, p.y];
+  const matchTwo = (p1, q1, p2, q2) => mul(matchSeg(p2, q2), inv(matchSeg(p1, q1)));
+  const intersect = (p1, q1, p2, q2) => { const d = (q2.y - p2.y) * (q1.x - p1.x) - (q2.x - p2.x) * (q1.y - p1.y); const u = ((q2.x - p2.x) * (p1.y - p2.y) - (q2.y - p2.y) * (p1.x - p2.x)) / d; return pt(p1.x + u * (q1.x - p1.x), p1.y + u * (q1.y - p1.y)); };
+  const ident = [1, 0, 0, 0, 1, 0];
+  const hat = [hexPt(0, 0), hexPt(-1, -1), hexPt(0, -2), hexPt(2, -2), hexPt(2, -1), hexPt(4, -2), hexPt(5, -1), hexPt(4, 0), hexPt(3, 0), hexPt(2, 2), hexPt(0, 3), hexPt(0, 2), hexPt(-1, 2)];
+  class Hat { constructor(l) { this.label = l; } }
+  class Meta {
+    constructor(shape, w) { this.shape = shape; this.width = w; this.children = []; }
+    add(T, g) { this.children.push({ T, g }); }
+    ev(n, i) { return tp(this.children[n].T, this.children[n].g.shape[i]); }
+    recentre() { let cx = 0, cy = 0; for (const p of this.shape) { cx += p.x; cy += p.y; } cx /= this.shape.length; cy /= this.shape.length; this.shape = this.shape.map(p => pt(p.x - cx, p.y - cy)); const M = ttrans(-cx, -cy); for (const c of this.children) c.T = mul(M, c.T); }
+  }
+  const H1h = new Hat('H1'), Hh = new Hat('H'), Th = new Hat('T'), Ph = new Hat('P'), Fh = new Hat('F');
+  const Ho = [pt(0, 0), pt(4, 0), pt(4.5, hr3), pt(2.5, 5 * hr3), pt(1.5, 5 * hr3), pt(-0.5, hr3)];
+  const H = new Meta(Ho, 2);
+  H.add(matchTwo(hat[5], hat[7], Ho[5], Ho[0]), Hh);
+  H.add(matchTwo(hat[9], hat[11], Ho[1], Ho[2]), Hh);
+  H.add(matchTwo(hat[5], hat[7], Ho[3], Ho[4]), Hh);
+  H.add(mul(ttrans(2.5, hr3), mul([-0.5, -hr3, 0, hr3, -0.5, 0], [0.5, 0, 0, 0, -0.5, 0])), H1h);
+  const T = new Meta([pt(0, 0), pt(3, 0), pt(1.5, 3 * hr3)], 2);
+  T.add([0.5, 0, 0.5, 0, 0.5, hr3], Th);
+  const P = new Meta([pt(0, 0), pt(4, 0), pt(3, 2 * hr3), pt(-1, 2 * hr3)], 2);
+  P.add([0.5, 0, 1.5, 0, 0.5, hr3], Ph);
+  P.add(mul(ttrans(0, 2 * hr3), mul([0.5, hr3, 0, -hr3, 0.5, 0], [0.5, 0, 0, 0, 0.5, 0])), Ph);
+  const F = new Meta([pt(0, 0), pt(3, 0), pt(3.5, hr3), pt(3, 2 * hr3), pt(-1, 2 * hr3)], 2);
+  F.add([0.5, 0, 1.5, 0, 0.5, hr3], Fh);
+  F.add(mul(ttrans(0, 2 * hr3), mul([0.5, hr3, 0, -hr3, 0.5, 0], [0.5, 0, 0, 0, 0.5, 0])), Fh);
+  const rules = [['H'], [0, 0, 'P', 2], [1, 0, 'H', 2], [2, 0, 'P', 2], [3, 0, 'H', 2], [4, 4, 'P', 2], [0, 4, 'F', 3], [2, 4, 'F', 3], [4, 1, 3, 2, 'F', 0], [8, 3, 'H', 0], [9, 2, 'P', 0], [10, 2, 'H', 0], [11, 4, 'P', 2], [12, 0, 'H', 2], [13, 0, 'F', 3], [14, 2, 'F', 1], [15, 3, 'H', 4], [8, 2, 'F', 1], [17, 3, 'H', 0], [18, 2, 'P', 0], [19, 2, 'H', 2], [20, 4, 'F', 3], [20, 0, 'P', 2], [22, 0, 'H', 2], [23, 4, 'F', 3], [23, 0, 'F', 3], [16, 0, 'P', 2], [9, 4, 0, 2, 'T', 2], [4, 0, 'F', 3]];
+  function patch(H, T, P, F) {
+    const ret = new Meta([], H.width), sh = { H, T, P, F };
+    for (const r of rules) {
+      if (r.length === 1) ret.add(ident, sh[r[0]]);
+      else if (r.length === 4) {
+        const c = ret.children[r[0]], poly = c.g.shape;
+        const Pp = tp(c.T, poly[(r[1] + 1) % poly.length]), Q = tp(c.T, poly[r[1]]);
+        const n = sh[r[2]], np = n.shape;
+        ret.add(matchTwo(np[r[3]], np[(r[3] + 1) % np.length], Pp, Q), n);
+      } else {
+        const cP = ret.children[r[0]], cQ = ret.children[r[2]];
+        const Pp = tp(cQ.T, cQ.g.shape[r[3]]), Q = tp(cP.T, cP.g.shape[r[1]]);
+        const n = sh[r[4]], np = n.shape;
+        ret.add(matchTwo(np[r[5]], np[(r[5] + 1) % np.length], Pp, Q), n);
+      }
+    }
+    return ret;
+  }
+  function metas(p) {
+    const b1 = p.ev(8, 2), b2 = p.ev(21, 2), rb = tp(rotAbout(b1, -2 * PI / 3), b2);
+    const p72 = p.ev(7, 2), p252 = p.ev(25, 2);
+    const llc = intersect(b1, rb, p.ev(6, 2), p72);
+    let w = psub(p.ev(6, 2), llc);
+    const nH = [llc, b1]; w = tp(trot(-PI / 3), w); nH.push(padd(nH[1], w)); nH.push(p.ev(14, 2)); w = tp(trot(-PI / 3), w); nH.push(psub(nH[3], w)); nH.push(p.ev(6, 2));
+    const NH = new Meta(nH, p.width * 2); for (const c of [0, 9, 16, 27, 26, 6, 1, 8, 10, 15]) NH.add(p.children[c].T, p.children[c].g);
+    const NP = new Meta([p72, padd(p72, psub(b1, llc)), b1, llc], p.width * 2); for (const c of [7, 2, 3, 4, 28]) NP.add(p.children[c].T, p.children[c].g);
+    const NF = new Meta([b2, p.ev(24, 2), p.ev(25, 0), p252, padd(p252, psub(llc, b1))], p.width * 2); for (const c of [21, 20, 22, 23, 24, 25]) NF.add(p.children[c].T, p.children[c].g);
+    const A = nH[2], B = padd(nH[1], psub(nH[4], nH[5])), C = tp(rotAbout(B, -PI / 3), A);
+    const NT = new Meta([B, C, A], p.width * 2); NT.add(p.children[11].T, p.children[11].g);
+    for (const m of [NH, NP, NF, NT]) m.recentre();
+    return [NH, NT, NP, NF];
+  }
+  let tiles = [H, T, P, F];
+  for (let i = 0; i < levels; i++) tiles = metas(patch(...tiles));
+  const top = patch(...tiles);
+  const out = [], supers = [];
+  (function walk(g, M, depth) {
+    if (g instanceof Hat) { out.push({ T: M, refl: g.label === 'H1', kind: g.label }); return; }
+    if (g.children[0].g instanceof Hat) supers.push({ pts: g.shape.map(p => tp(M, p)), kind: g.shape.length });
+    for (const c of g.children) walk(c.g, mul(M, c.T), depth + 1);
+  })(top, ident, 0);
+  return { hats: out, outline: hat, supers };
+}
+
+(function () {
+  'use strict';
+  var qs = location.search, root = document.documentElement;
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var STATIC = /[?&]static\b/.test(qs);
+  var POSTER = STATIC;                            // ?static: paint the whole document as one poster
+  if (STATIC) root.style.setProperty('--vh', (innerHeight / 100) + 'px'); // freeze vh so full-page captures don't reflow
+  var FROZEN = STATIC || RM;
+  root.classList.add(FROZEN ? 'frozen' : 'js');
+  if (POSTER) root.classList.add('poster');
+
+  var liveEntry = document.querySelector(".entry.live");
+
+  // ---------- geometry ----------
+  var G = hatTiling(POSTER ? 4 : 3);
+  var hats = G.hats, OUT = G.outline, N = hats.length;
+  var cx = new Float32Array(N), cy = new Float32Array(N), dj = new Float32Array(N), jit = new Float32Array(N);
+  var mx = 0, my = 0, i, k;
+  for (i = 0; i < N; i++) {
+    var T = hats[i].T, sx = 0, sy = 0;
+    for (k = 0; k < 13; k++) { sx += T[0] * OUT[k].x + T[1] * OUT[k].y + T[2]; sy += T[3] * OUT[k].x + T[4] * OUT[k].y + T[5]; }
+    cx[i] = sx / 13; cy[i] = sy / 13; mx += cx[i]; my += cy[i];
+  }
+  mx /= N * 2; my /= N * 2;            // halfway to the centroid sits inside a big, fully covered disc
+  var origin = 0, best = 1e9;
+  for (i = 0; i < N; i++) { var dd = Math.hypot(cx[i] - mx, cy[i] - my); if (dd < best) { best = dd; origin = i; } }
+  var OX = cx[origin], OY = cy[origin];
+  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (i = 0; i < N; i++) { jit[i] = rnd(); dj[i] = Math.hypot(cx[i] - OX, cy[i] - OY) + jit[i] * 0.9; }
+  dj[origin] = 0;
+  var order = new Uint32Array(N); for (i = 0; i < N; i++) order[i] = i;
+  order.sort(function (a, b) { return dj[a] - dj[b]; });
+  var OXs = new Float32Array(13), OYs = new Float32Array(13);
+  for (k = 0; k < 13; k++) { OXs[k] = OUT[k].x; OYs[k] = OUT[k].y; }
+  var hatPath = new Path2D(); hatPath.moveTo(OXs[0], OYs[0]); for (k = 1; k < 13; k++) hatPath.lineTo(OXs[k], OYs[k]); hatPath.closePath();
+  function addHat(p, M, dx, dy) {          // append one hat outline, already in device pixels, to a batch path
+    p.moveTo(M[0] * OXs[0] + M[1] * OYs[0] + M[2] + dx, M[3] * OXs[0] + M[4] * OYs[0] + M[5] + dy);
+    for (var q = 1; q < 13; q++) p.lineTo(M[0] * OXs[q] + M[1] * OYs[q] + M[2] + dx, M[3] * OXs[q] + M[4] * OYs[q] + M[5] + dy);
+    p.closePath();
+  }
+  var metas = G.supers.map(function (m) {
+    var p = new Path2D(), sx = 0, sy = 0; m.pts.forEach(function (q, j) { j ? p.lineTo(q.x, q.y) : p.moveTo(q.x, q.y); sx += q.x; sy += q.y; });
+    p.closePath(); return { p: p, x: sx / m.pts.length, y: sy / m.pts.length, d: Math.hypot(sx / m.pts.length - OX, sy / m.pts.length - OY) };
+  });
+
+  // ---------- story: one band of tiles per hunt entry, one dashed ring per month ----------
+  var allEntries = Array.prototype.slice.call(document.querySelectorAll('.entry'));
+  var aiEntries = allEntries.filter(function (e) { return e.classList.contains('ai'); });
+  var entries = allEntries.filter(function (e) { return !e.classList.contains('ai'); });
+  var moods = entries.map(function (e) { return e.dataset.mood; });
+  var NE = entries.length, R0 = 1.7, REND = 44;
+  var ringR = []; for (k = 0; k <= NE; k++) ringR.push(R0 + (REND - R0) * Math.pow(k / Math.max(1, NE), 0.82));
+  var ring = new Int16Array(N);
+  function ringOfD(d) { if (d < R0) return -1; for (var q = 0; q < NE; q++) if (d < ringR[q + 1]) return q; return NE; }
+  for (i = 0; i < N; i++) ring[i] = ringOfD(dj[i]);
+  var monthRings = [];
+  entries.forEach(function (e, q) { if (q === 0 || e.dataset.month !== entries[q - 1].dataset.month) monthRings.push([ringR[q], e.dataset.month]); });
+
+  // ---------- the Tile(a, b) moment ----------
+  // Every Tile(a, b) tiling with a, b > 0 is combinatorially the hat tiling (Smith, Myers, Kaplan & Goodman-Strauss 2023),
+  // so each tile keeps its rotation/reflection and we only re-derive positions edge by edge from the origin tile.
+  var S3 = Math.sqrt(3);
+  function tileAB(a, b) {          // Tile(a, b) vertices, y-flipped to match the hat outline's handedness
+    var ad = a / 2, as = a * S3 / 2, bd = b / 2, bs = b * S3 / 2;
+    return [[0, 0], [a, 0], [a + ad, -as], [a + ad + bs, -as + bd], [a + ad + bs, -as + b + bd], [2 * a + ad + bs, -as + b + bd], [3 * a + bs, b + bd], [3 * a, 2 * b], [3 * a - bs, 2 * b - bd], [2 * a + ad - bs, as + 2 * b - bd], [a + ad - bs, as + 2 * b - bd], [ad - bs, as + 2 * b - bd], [-bs, 2 * b - bd], [0, b]].map(function (p) { return [p[0], -p[1]]; });
+  }
+  function polyArea(t) { var s = 0; for (var q = 0; q < t.length; q++) { var p = t[q], r = t[(q + 1) % t.length]; s += p[0] * r[1] - r[0] * p[1]; } return Math.abs(s) / 2; }
+  var T0 = tileAB(1, S3), A0 = polyArea(T0);
+  var MR = ringR[1] + 0.25, mIdx = [], mSet = {};
+  for (i = 0; i < N; i++) if (dj[i] < MR + 4) { mIdx.push(i); mSet[i] = 1; }
+  // hat-shaped vertices of each tile: hat local = (x, sqrt3 - y) of Tile(1, sqrt3)
+  var mW = {}, mKey = {};
+  mIdx.forEach(function (ti) {
+    var T = hats[ti].T;
+    mW[ti] = T0.map(function (p) { var x = p[0], y = p[1] + S3; return [T[0] * x + T[1] * y + T[2], T[3] * x + T[4] * y + T[5]]; });
+    mW[ti].forEach(function (p, q) { var K = Math.round(p[0] * 1e4) + ',' + Math.round(p[1] * 1e4); (mKey[K] = mKey[K] || []).push([ti, q]); });
+  });
+  var mTree = [{ i: origin, p: -1 }], seenT = {}; seenT[origin] = 1;
+  for (var qh = 0; qh < mTree.length; qh++) {
+    var ti = mTree[qh].i;
+    mW[ti].forEach(function (p, q) {
+      (mKey[Math.round(p[0] * 1e4) + ',' + Math.round(p[1] * 1e4)] || []).forEach(function (o) {
+        if (seenT[o[0]]) return; seenT[o[0]] = 1; mTree.push({ i: o[0], p: ti, pk: q, ck: o[1] });
+      });
+    });
+  }
+  var mDraw = mTree.filter(function (e) { return dj[e.i] <= MR; });
+  var mO = {};
+  function mLin(ti, v) { var T = hats[ti].T; return [T[0] * v[0] + T[1] * v[1], T[3] * v[0] + T[4] * v[1]]; }
+  // the comet Tile(1, 0) tiles by translation: lattice (-5/2, sqrt3/2), (-1, sqrt3); checked gap- and overlap-free
+  var COMET = [[-1.5, 0], [-0.5, 0], [0, -S3 / 2], [1, -S3 / 2], [1.5, 0], [1, S3 / 2], [0, S3 / 2], [-1, S3 / 2]];
+  var cometPath = new Path2D(), cometGold = new Path2D();
+  (function () {
+    var kc = Math.sqrt(A0 / polyArea(COMET)) * 0.5, v1 = [-2.5, S3 / 2], v2 = [-1, S3];
+    for (var m = -9; m <= 9; m++) for (var n = -9; n <= 9; n++) {
+      var dx = m * v1[0] + n * v2[0], dy = m * v1[1] + n * v2[1];
+      if (Math.hypot(dx, dy) * kc > MR + 0.6) continue;
+      var tgtP = (m === 0 && n === 0) ? cometGold : cometPath;
+      COMET.forEach(function (p, q) { var x = OX + (p[0] + dx) * kc, y = OY + (p[1] + dy) * kc; q ? tgtP.lineTo(x, y) : tgtP.moveTo(x, y); });
+      tgtP.closePath();
+    }
+  })();
+  function drawMorph(A) {
+    var rad = cur.th * Math.PI / 180, a = 2 * Math.sin(rad), b = 2 * Math.cos(rad);
+    var t = tileAB(a, b), k = Math.sqrt(A0 / polyArea(t));
+    for (var n = 0; n < mTree.length; n++) {
+      var e = mTree[n];
+      if (e.p < 0) { mO[e.i] = mW[e.i][0]; continue; }
+      var Op = mO[e.p], Lp = mLin(e.p, t[e.pk]), Lc = mLin(e.i, t[e.ck]);
+      mO[e.i] = [Op[0] + Lp[0] - Lc[0], Op[1] + Lp[1] - Lc[1]];
+    }
+    // keep the origin tile's centre fixed and the tile area constant while the shape changes
+    var o0 = mO[origin], ox = 0, oy = 0;
+    t.forEach(function (v) { var L = mLin(origin, v); ox += o0[0] + L[0]; oy += o0[1] + L[1]; });
+    ox /= 14; oy /= 14;
+    discR = MR * camScale / dpr;
+    ctx.setTransform(A[0], A[3], A[1], A[4], A[2], A[5]);
+    var lw = dpr / camScale, fade = 1 - cur.per, all = new Path2D(), silver = new Path2D(), gold = new Path2D();
+    mDraw.forEach(function (e) {
+      var O = mO[e.i], path = e.i === origin ? gold : (ring[e.i] === 0 ? silver : all);
+      for (var q = 0; q < 14; q++) {
+        var L = mLin(e.i, t[q]), x = OX + (O[0] + L[0] - ox) * k, y = OY + (O[1] + L[1] - oy) * k;
+        q ? path.lineTo(x, y) : path.moveTo(x, y);
+      }
+      path.closePath();
+    });
+    if (fade > 0.01) {
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = 'rgba(255,255,255,.26)'; ctx.fill(silver);
+      ctx.fillStyle = GOLD; ctx.fill(gold);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 * lw; ctx.stroke(all); ctx.stroke(silver); ctx.stroke(gold);
+    }
+    if (cur.per > 0.01) {
+      ctx.globalAlpha = cur.per;
+      ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(cometPath);
+      ctx.fillStyle = GOLD; ctx.fill(cometGold);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 * lw; ctx.stroke(cometPath); ctx.stroke(cometGold);
+    }
+    ctx.globalAlpha = 1;
+  }
+  var mcap = document.getElementById('mcap'), mlabel = document.getElementById('mlabel'), lastML = '';
+  function morphLabel() {
+    var th = cur.th, rad = th * Math.PI / 180, a = Math.sin(rad), b = Math.cos(rad);
+    if (cur.per >= 0.5) return 'Tile(1, 0), the comet, also tiles periodically: no einstein';
+    if (th < 32) return 'Tile(1, \u221a3): the hat, an einstein';
+    if (th > 43 && th < 47) return 'Tile(1, 1): with mirror images allowed, it can tile periodically';
+    if (th > 58 && th < 62) return 'Tile(\u221a3, 1): the turtle, also an einstein';
+    if (th > 87) return 'Tile(1, 0): the comet';
+    return 'Tile(a, b), a : b = ' + (a / b).toFixed(2) + ' \u00b7 still an einstein';
+  }
+
+  // ---------- canvas ----------
+  var cv = document.getElementById('plane'), ctx = cv.getContext('2d');
+  var vw = 0, vh = 0, dpr = 1, cw = 0, ch = 0, wide = true;
+  var GOLD = '#8E793E', GOLDHI = '#C9A94F';
+  var morphWin = [1e9, 1e9], kf = [], tlTop = 0, tlH = 1, tlEnd = 0, barH = 52;
+  var cur = { R: 0, camR: 1.6, rot: 0, side: 0, meta: 0, th: 30, per: 0 }, tgt = { R: 0, camR: 1.6, rot: 0, side: 0, meta: 0, th: 30, per: 0 };
+  var metaOn = false, metaA = 0;
+  var ripple = null, picked = -1, placedNow = 1;
+
+  function size(force) {
+    var w = innerWidth, h = POSTER ? root.scrollHeight : innerHeight;
+    if (!force && w === vw && Math.abs(h - vh) < 140) return false;
+    vw = w; vh = h; wide = vw >= 860; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (vh * dpr > 30000) dpr = 30000 / vh;          // stay under the browser's canvas size limit
+    if (POSTER) cv.style.height = h + 'px';
+    cw = cv.width = Math.round(vw * dpr); ch = cv.height = Math.round(vh * dpr);
+    return true;
+  }
+  function absTop(el) { return el.getBoundingClientRect().top + scrollY; }
+  function visible(e) { return e.offsetParent !== null; }
+  // keep each sticky card on screen: below the bar on desktop, below the plane on phones
+  function pinCards() {
+    var H = innerHeight;
+    barH = document.querySelector('.bar').offsetHeight;
+    allEntries.forEach(function (e) {
+      var s = e.querySelector('.stick'); if (FROZEN) { s.style.top = ''; s._top = barH + 22; return; }
+      var h = s.offsetHeight, top;
+      if (vw < 761) top = Math.max(barH + 8, Math.min(H * 0.43, H - h - 12));
+      else top = Math.max(barH + 12, Math.min(barH + 28, H - h - 16));
+      s.style.top = top + 'px'; s._top = top; s._h = h;
+    });
+  }
+  function layout() {
+    pinCards();
+    var H = innerHeight, primer = document.querySelector('.primer'), howai = document.querySelector('.howai'), stats = document.querySelector('.stats'), env = document.querySelector('.envsec'), tlhead = document.querySelector('.tlhead');
+    var tl = document.getElementById('timeline'); tlTop = absTop(tl); tlH = Math.max(1, tl.offsetHeight); tlEnd = tlTop + tlH;
+    // [scrollY, growth radius, camera radius, rotation, side (0 plane right, 1 plane left), scaffold]
+    kf = [[0, 0, 1.5, 0, 0, 0], [absTop(primer) - H * 0.55, 0.01, 1.6, 0, 0, 0], [absTop(tlhead) + tlhead.offsetHeight - H * 0.8, R0, R0 + 2.2, -0.05, 0, 0]];
+    var mq = 0;
+    allEntries.forEach(function (e) {
+      var isAi = e.classList.contains('ai');
+      var s = e.querySelector('.stick'), t = absTop(e);
+      // the card dwells (is pinned) between ys and yu; side/scaffold changes happen outside that window
+      var ys = t - s._top, yu = t + e.offsetHeight - (s._h || s.offsetHeight) - s._top;
+      if (yu < ys + 40) yu = ys + 40;
+      if (isAi) {
+        var r = ringR[mq];
+        kf.push([ys, r, r + 2.2, -0.04 * mq, 1, 1]);
+        kf.push([yu, r, r + 2.2, -0.04 * mq, 1, 1]);
+      } else {
+        if (e.classList.contains('morph-entry')) {
+          // the Tile(a, b) moment: grow the first ring, morph hat -> turtle -> comet, snap to the comet's periodic tiling, morph back
+          var r1 = ringR[mq + 1], at = function (p) { return ys + (yu - ys) * p; };
+          kf.push([at(0), ringR[mq], ringR[mq] + 2.2, 0, 0, 0, 30, 0]);
+          kf.push([at(0.14), r1, r1 + 2.2, 0, 0, 0, 30, 0]);
+          kf.push([at(0.24), r1, r1 + 2.2, 0, 0, 0, 30, 0]);
+          kf.push([at(0.50), r1, r1 + 2.2, 0, 0, 0, 90, 0]);
+          kf.push([at(0.56), r1, r1 + 2.2, 0, 0, 0, 90, 1]);
+          kf.push([at(0.70), r1, r1 + 2.2, 0, 0, 0, 90, 1]);
+          kf.push([at(0.75), r1, r1 + 2.2, 0, 0, 0, 90, 0]);
+          kf.push([at(0.94), r1, r1 + 2.2, 0, 0, 0, 30, 0]);
+          kf.push([at(1), r1, r1 + 2.2, -0.03, 0, 0, 30, 0]);
+          morphWin = [at(0.16), at(0.97)];
+        } else {
+          kf.push([ys, ringR[mq], ringR[mq] + 2.2, -0.04 * mq, 0, 0]);
+          kf.push([yu, ringR[mq + 1], ringR[mq + 1] + 2.2, -0.04 * mq - 0.03, 0, 0]);
+        }
+        mq++;
+      }
+      e._ys = ys;
+    });
+    kf.push([absTop(env) - H * 0.4, REND, REND * 1.08, -0.8, 0, 0]);
+    kf.push([absTop(howai) - H * 0.4, REND, REND * 0.92, -0.86, 0, 1]);
+    kf.push([absTop(howai) + howai.offsetHeight - H * 0.6, REND, REND * 1.05, -0.92, 0, 1]);
+    kf.push([absTop(stats) - H * 0.1, REND, REND * 1.08, -0.98, 0, 0]);
+    kf.sort(function (a, b) { return a[0] - b[0]; });
+    kf = kf.map(function (r) { return r.length < 8 ? r.concat([30, 0]) : r; });
+  }
+  function sample(y) {
+    if (y <= kf[0][0]) return kf[0];
+    for (var q = 1; q < kf.length; q++) if (y < kf[q][0]) {
+      var a = kf[q - 1], b = kf[q], t = (y - a[0]) / Math.max(1, b[0] - a[0]); t = t * t * (3 - 2 * t);
+      var o = [y]; for (var c = 1; c < a.length; c++) o.push(a[c] + (b[c] - a[c]) * t); return o;
+    }
+    return kf[kf.length - 1];
+  }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function mulM(A, B) { return [A[0] * B[0] + A[1] * B[3], A[0] * B[1] + A[1] * B[4], A[0] * B[2] + A[1] * B[5] + A[2], A[3] * B[0] + A[4] * B[3], A[3] * B[1] + A[4] * B[4], A[3] * B[2] + A[4] * B[5] + A[5]]; }
+
+  var cam, camScale, camPx, camPy, discR = 0;
+  function camera() {
+    var z, px, py, Rv;
+    if (POSTER) {
+      px = vw * (wide ? 0.62 : 0.5); py = vh * 0.5;
+      z = Math.max(wide ? 17 : 13, Math.hypot(Math.max(px, vw - px), vh / 2) / (N > 100000 ? 255 : 95));
+    } else if (FROZEN) {
+      px = vw * (wide ? 0.68 : 0.5); py = wide ? (barH + vh) / 2 : barH + (vh * 0.42 - barH) / 2;
+      Rv = wide ? 0.42 * Math.min(vw * 0.6, vh - barH) : Math.min(0.46 * vw, (vh * 0.42 - barH) / 2 - 4);
+      z = Rv / (REND * 1.05);
+    } else {
+      var hero = clamp(1 - (cur.camR - 1.5) / 2, 0, 1);   // 1 while the lone hero hat is on screen
+      if (wide) {
+        px = vw * (0.7 + 0.06 * hero - 0.4 * cur.side); py = (barH + vh) / 2 - vh * 0.04 * hero;
+        Rv = 0.42 * Math.min(vw * 0.58, vh - barH) * (1 - 0.3 * hero);
+      } else {
+        // phones: plane in the top ~40%, the dwelling card below it
+        var top = barH, bot = vh * 0.42;
+        px = vw * 0.5; py = (top + bot) / 2 - hero * (vh * 0.05);
+        Rv = Math.min(0.46 * vw, (bot - top) / 2 - 6) * (1 - 0.45 * hero);
+      }
+      z = Rv / cur.camR;
+    }
+    var rot = FROZEN ? -0.3 : cur.rot, c = Math.cos(rot) * z * dpr, s = Math.sin(rot) * z * dpr;
+    camScale = z * dpr; camPx = px; camPy = py;
+    cam = [c, -s, px * dpr - (c * OX - s * OY), s, c, py * dpr - (s * OX + c * OY)];
+  }
+
+  // poster: colour by which section a tile sits behind
+  var posterBands = null, aiBands = null;
+  function buildPosterBands() {
+    aiBands = aiEntries.map(function (e) { var t = absTop(e); return [t - 60, t + e.offsetHeight + 60]; });
+    var hw = document.querySelector('.howai'); aiBands.push([absTop(hw), absTop(hw) + hw.offsetHeight]);
+    posterBands = entries.map(function (e) { return absTop(e) - 100; });
+    posterBands.push(absTop(document.querySelector('.envsec')));
+  }
+  function posterRing(i) {
+    var y = (cam[3] * cx[i] + cam[4] * cy[i] + cam[5]) / dpr;
+    if (y < posterBands[0]) return -1;
+    for (var q = NE - 1; q >= 0; q--) if (y >= posterBands[q]) return y > posterBands[NE] ? NE : q;
+    return -1;
+  }
+
+  function draw(nowT) {
+    camera();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cw, ch);
+    var R = POSTER || FROZEN ? 1e9 : cur.R, Rr = FROZEN ? REND + 0.01 : R;
+    if (POSTER) Rr = 1e9;
+    var pad = 60 * dpr, A = cam;
+    var lim = POSTER ? 1e9 : (FROZEN ? REND + 0.1 : R + 2.4);
+    var base = 0.5 * camScale;                // hats are stored at half scale
+    var rip = ripple ? (nowT - ripple.t0) / 1000 : -1;
+    if (rip > 1.8) { ripple = null; rip = -1; }
+    if (!FROZEN && (cur.th > 30.05 || cur.per > 0.005)) { drawMorph(A); placedNow = mDraw.length; return; }
+    var ghostP = new Path2D(), dotP = new Path2D(), nGhost = 0, nDot = 0, gAlpha = 0;
+    for (var n = 0; n < N; n++) {
+      var i = order[n], d = dj[i];
+      if (d > lim) break;
+      var X = A[0] * cx[i] + A[1] * cy[i] + A[2], Y = A[3] * cx[i] + A[4] * cy[i] + A[5];
+      if (X < -pad || X > cw + pad || Y < -pad - 300 * dpr || Y > ch + pad) continue;
+      var g = i === origin ? 1 : clamp((Rr - d) / 2.2, 0, 1);
+      if (g <= 0) continue;
+      var rg = POSTER ? posterRing(i) : ring[i];
+      var mood = rg < 0 ? 'pre' : rg >= NE ? 'post' : moods[rg];
+      var done = rg >= 0 && rg < NE ? (FROZEN ? 99 : R - ringR[rg + 1]) : 0;
+      var age = FROZEN ? 99 : R - d;
+      var e = g < 1 ? 1 - Math.pow(1 - g, 3) : 1;
+      var sc = 0.35 + 0.65 * e, ang = (1 - e) * (jit[i] - 0.5) * 2.2, alpha = e, fall = 0, ghost = 0;
+      if (mood === 'deadend' && done > 0) {
+        var c = FROZEN ? 1 : clamp((done - jit[i] * 1.4) / 1.4, 0, 1);
+        ghost = c; fall = c * c; alpha *= 1 - c; ang += c * (jit[i] - 0.5) * 3.4;
+      }
+      var M;
+      if (sc === 1 && ang === 0) M = mulM(A, hats[i].T);
+      else {
+        var co = Math.cos(ang) * sc, si = Math.sin(ang) * sc;
+        M = mulM(A, mulM([co, -si, cx[i] - (co * cx[i] - si * cy[i]), si, co, cy[i] - (si * cx[i] + co * cy[i])], hats[i].T));
+      }
+      var lwUnit = 1 / (base * sc);
+      if (ghost > 0) { addHat(ghostP, mulM(A, hats[i].T), 0, 0); nGhost++; gAlpha += ghost; }
+      var batched = false;
+      if (alpha > 0.01) {
+        var fill = null, stroke = '#fff', lw = 1, dotted = false;
+        ctx.globalAlpha = alpha;
+        if (i === origin) { fill = GOLD; lw = 1.6; }
+        else if (mood === 'pre') { stroke = POSTER ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.85)'; }
+        else if (mood === 'post') { stroke = 'rgba(255,255,255,.28)'; }
+        else if (mood === 'breakthrough') { fill = hats[i].refl ? GOLDHI : GOLD; ctx.globalAlpha = alpha * (0.62 + 0.38 * jit[i]); }
+        else if (mood === 'milestone') { fill = 'rgba(255,255,255,' + (0.14 + 0.24 * jit[i]).toFixed(3) + ')'; }
+        else if (mood === 'deadend') { stroke = '#b5b5b5'; }
+        else if (mood === 'falsealarm') {
+          var fl = done > 0 ? 0 : clamp(1 - age / 3, 0, 1);
+          if (fl > 0) { fill = 'rgba(255,255,255,' + (0.92 * fl).toFixed(3) + ')'; stroke = '#000'; }
+          else if (g >= 1) { addHat(dotP, M, 0, 0); nDot++; batched = true; }
+          else dotted = true;
+        }
+        else { stroke = 'rgba(255,255,255,.78)'; }       // grind and anything else
+        if (!batched) {
+          if (g < 1 && i !== origin) stroke = GOLDHI;
+          if (hats[i].refl && (mood === 'grind' || mood === 'pre')) lw = 1.6;
+          ctx.setTransform(M[0], M[3], M[1], M[4], M[2] + fall * 160 * dpr, M[5] + fall * 260 * dpr);
+          if (fill) { ctx.fillStyle = fill; ctx.fill(hatPath); }
+          ctx.lineWidth = lw * dpr * lwUnit; ctx.strokeStyle = dotted ? 'rgba(255,255,255,.75)' : stroke;
+          ctx.stroke(hatPath);
+        }
+      }
+      if (rip >= 0) {
+        var rd = Math.hypot(cx[i] - ripple.x, cy[i] - ripple.y), band = Math.abs(rd - rip * 26);
+        if (band < 1.6 && ghost < 1) {
+          ctx.setTransform(M[0], M[3], M[1], M[4], M[2], M[5]);
+          ctx.globalAlpha = (1 - band / 1.6) * (1 - rip / 1.8);
+          ctx.strokeStyle = GOLDHI; ctx.lineWidth = 2.5 * dpr * lwUnit; ctx.stroke(hatPath);
+        }
+      }
+      if (i === picked) {
+        ctx.setTransform(M[0], M[3], M[1], M[4], M[2], M[5]);
+        ctx.globalAlpha = 1; ctx.fillStyle = GOLDHI; ctx.fill(hatPath);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr * lwUnit; ctx.stroke(hatPath);
+      }
+    }
+    // batched styles: one dashed stroke for every dead-end ghost, one dotted stroke for settled false alarms
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (nGhost) { ctx.globalAlpha = 0.5 * gAlpha / nGhost; ctx.strokeStyle = '#8a8a8a'; ctx.lineWidth = dpr; ctx.setLineDash([3 * dpr, 4 * dpr]); ctx.stroke(ghostP); }
+    if (nDot) { ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = dpr; ctx.setLineDash([1.2 * dpr, 3.2 * dpr]); ctx.stroke(dotP); }
+    ctx.setLineDash([]);
+    // month rings
+    var ccx = A[2] + A[0] * OX + A[1] * OY, ccy = A[5] + A[3] * OX + A[4] * OY;
+    discR = Math.min(FROZEN ? REND : R, REND) * camScale / dpr;
+    if (!POSTER) {
+      ctx.font = '500 ' + (10 * dpr) + 'px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = dpr; ctx.setLineDash([2 * dpr, 5 * dpr]);
+      for (var mr = 1; mr < monthRings.length; mr++) {
+        var rad = monthRings[mr][0];
+        if (rad > (FROZEN ? REND : R)) break;
+        var sr = rad * camScale;
+        ctx.globalAlpha = 0.55; ctx.strokeStyle = '#fff';
+        ctx.beginPath(); ctx.arc(ccx, ccy, sr, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      for (mr = 1; mr < monthRings.length; mr++) {
+        rad = monthRings[mr][0];
+        if (rad > (FROZEN ? REND : R)) break;
+        sr = rad * camScale;
+        var la = -Math.PI / 2 - 0.5 + (mr - 1) * 0.5, lx = ccx + sr * Math.cos(la), ly = ccy + sr * Math.sin(la);
+        ctx.globalAlpha = 0.92; ctx.fillStyle = '#000'; ctx.fillRect(lx - 17 * dpr, ly - 8 * dpr, 34 * dpr, 16 * dpr);
+        ctx.fillStyle = '#fff'; ctx.fillText(monthRings[mr][1].toUpperCase(), lx, ly + 4 * dpr);
+      }
+    }
+    // metatile scaffold: a single white stroke
+    var posterMeta = POSTER && aiBands;
+    if (metaA > 0.01 || posterMeta) {
+      ctx.setTransform(A[0], A[3], A[1], A[4], A[2], A[5]);
+      var mlim = POSTER ? 1e9 : (FROZEN ? REND : Math.max(R - 1, 3));
+      ctx.globalAlpha = posterMeta ? 1 : metaA; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4 * dpr / camScale;
+      ctx.beginPath();
+      for (var m = 0; m < metas.length; m++) {
+        if (metas[m].d >= mlim) continue;
+        if (posterMeta) {
+          var my2 = (A[3] * metas[m].x + A[4] * metas[m].y + A[5]) / dpr;
+          if (my2 < -100 || my2 > vh + 100) continue;
+          var inBand = false; for (var bb = 0; bb < aiBands.length; bb++) if (my2 > aiBands[bb][0] && my2 < aiBands[bb][1]) { inBand = true; break; }
+          if (!inBand) continue;
+        }
+        ctx.stroke(metas[m].p);
+      }
+    }
+    ctx.globalAlpha = 1;
+    // one-time invitation: a hat near the middle of the tiling glows twice
+    if (pulse && pulse.t0) {
+      var pt = (nowT - pulse.t0) / 1000;
+      if (pt > 2.6) { pulse = null; tapState.pulsed = true; }
+      else if (pulse.i >= 0) {
+        var Mp = mulM(A, hats[pulse.i].T), pa = Math.pow(Math.sin(Math.PI * Math.min(pt / 1.3, 2)), 2);
+        ctx.setTransform(Mp[0], Mp[3], Mp[1], Mp[4], Mp[2], Mp[5]);
+        ctx.globalAlpha = 0.85 * pa; ctx.fillStyle = GOLDHI; ctx.fill(hatPath);
+        ctx.globalAlpha = pa; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr / (0.5 * camScale); ctx.stroke(hatPath);
+        ctx.globalAlpha = 1;
+      }
+    }
+    // live hat count
+    var lo = 0, hi = N, Rc = FROZEN ? REND : R;
+    while (lo < hi) { var mid = (lo + hi) >> 1; if (dj[order[mid]] <= Rc) lo = mid + 1; else hi = mid; }
+    placedNow = Math.max(1, lo);
+  }
+  var pcap = document.getElementById('pcap'), hatN = document.getElementById('hatN'), lastN = -1, lastCap = '';
+  // ---------- "tap any hat" discoverability ----------
+  var tapState = { done: false, pulsed: false }, pulse = null;
+  try { tapState.done = sessionStorage.getItem('einsteinTapped') === '1'; } catch (e) {}
+  var hoverable = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (hoverable) document.getElementById('tapVerb').textContent = 'click';
+  if (tapState.done) document.getElementById('tapHint').classList.add('gone');
+  function startPulse() {
+    // the placed hat closest to the middle of the visible disc, other than the gold origin
+    var best = -1, bd = 1e9, lim = Math.min(cur.R, 6);
+    for (var n = 1; n < N; n++) { var i = order[n]; if (dj[i] > lim) break; var dd = Math.abs(dj[i] - lim * 0.45); if (dd < bd) { bd = dd; best = i; } }
+    pulse = { i: best, t0: performance.now() }; request();
+  }
+  function markTapped() {
+    tapState.done = true; pulse = null;
+    try { sessionStorage.setItem('einsteinTapped', '1'); } catch (e) {}
+    document.getElementById('tapHint').classList.add('gone');
+  }
+  function hud() {
+    if (POSTER) return;
+    var y = scrollY, inMorph = !FROZEN && y > morphWin[0] && y < morphWin[1];
+    var show = !inMorph && y > tlTop - innerHeight * 0.6 && y < tlEnd - innerHeight * 0.4;
+    pcap.classList.toggle('show', show);
+    // wait until the plane has settled (and isn't mid-morph) so the glow lands on a hat that stays put
+    if (show && !tapState.done && !tapState.pulsed && !pulse && !RM && cur.R > R0 + 1 && Math.abs(tgt.R - cur.R) < 0.03 && Math.abs(tgt.side - cur.side) < 0.01 && !(cur.th > 30) && !(cur.per > 0)) startPulse();
+    mcap.classList.toggle('show', inMorph);
+    if (inMorph) {
+      var ml = morphLabel(); if (ml !== lastML) { lastML = ml; mlabel.textContent = ml; }
+      var mw = mcap.offsetWidth || 300, mxp = clamp(camPx - mw / 2, 8, vw - mw - 8), myp = wide ? Math.min(vh - (mcap.offsetHeight || 60) - 10, camPy + Math.max(discR, 60) + 14) : barH + 6;
+      if (!wide) mxp = clamp(mxp, 36, vw - mw - 12);
+      mcap.style.transform = 'translate(' + Math.round(mxp) + 'px,' + Math.round(myp) + 'px)';
+    }
+    if (!show) return;
+    if (placedNow !== lastN) { lastN = placedNow; hatN.textContent = placedNow.toLocaleString('en-US'); }
+    var w = pcap.offsetWidth || 260, x, yy;
+    if (wide) { x = clamp(camPx - w / 2, 8, vw - w - 8); yy = Math.min(vh - 40, camPy + Math.max(discR, 60) + 14); }
+    else { x = clamp(camPx - w / 2, 36, vw - w - 12); yy = barH + 6; }
+    var key = Math.round(x) + ',' + Math.round(yy);
+    if (key !== lastCap) { lastCap = key; pcap.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(yy) + 'px)'; }
+  }
+  var spineFill = document.getElementById('spineFill');
+  function spine() {
+    var p = FROZEN ? 1 : clamp((scrollY + innerHeight * 0.5 - tlTop) / tlH, 0, 1);
+    spineFill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+  }
+
+  // ---------- loop ----------
+  var raf = 0;
+  function tick(t) {
+    raf = 0;
+    var moving = false;
+    if (!FROZEN) {
+      var s = sample(scrollY);
+      tgt.R = s[1]; tgt.camR = s[2]; tgt.rot = s[3]; tgt.side = s[4]; tgt.meta = s[5]; tgt.th = s[6]; tgt.per = s[7];
+      ['R', 'camR', 'rot', 'side', 'meta', 'th', 'per'].forEach(function (key) {
+        var dlt = tgt[key] - cur[key];
+        if (Math.abs(dlt) > 0.002) { cur[key] += dlt * 0.16; moving = true; } else cur[key] = tgt[key];
+      });
+    }
+    var mt = Math.max(metaOn ? 1 : 0, FROZEN ? 0 : cur.meta);
+    if (Math.abs(metaA - mt) > 0.01) { metaA += (mt - metaA) * (FROZEN ? 1 : 0.15); moving = true; } else metaA = mt;
+    draw(t); hud(); spine();
+    if (moving || ripple || pulse) request();
+  }
+  function request() { if (!raf) raf = requestAnimationFrame(tick); }
+
+  // ---------- events ----------
+  addEventListener('scroll', request, { passive: true });
+  addEventListener('resize', function () { if (size(false)) { layout(); if (POSTER) buildPosterBands(); } request(); });
+  var toastEl = document.getElementById('toast'), toastT = 0;
+  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 3000); }
+  var metaBtn = document.getElementById('metaBtn');
+  metaBtn.addEventListener('click', function () {
+    metaOn = !metaOn; metaBtn.setAttribute('aria-pressed', metaOn ? 'true' : 'false');
+    toast(metaOn ? 'H, T, P, F: the hidden metatiles the hat tiling is built from' : 'structure hidden'); request();
+  });
+  // jump to the live entry
+  document.getElementById('jumpNow').addEventListener('click', function (ev) {
+    if (!liveEntry || !visible(liveEntry)) return;
+    ev.preventDefault();
+    var y = liveEntry._ys != null ? liveEntry._ys + 4 : absTop(liveEntry) - barH - 20;
+    window.scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
+    var c = liveEntry.querySelector('.card'); if (c) { c.setAttribute('tabindex', '-1'); setTimeout(function () { c.focus({ preventScroll: true }); }, RM ? 0 : 900); }
+  });
+
+  // tap the plane: pick the hat under your finger, send a ripple out
+  var downAt = null;
+  cv.addEventListener('pointerdown', function (ev) { downAt = [ev.clientX, ev.clientY]; });
+  cv.addEventListener('pointercancel', function () { downAt = null; });   // the browser took over to scroll
+  if (hoverable) cv.addEventListener('pointermove', function (ev) {
+    var over = Math.hypot(ev.clientX - camPx, ev.clientY - camPy) < Math.max(discR, 40);
+    if (cv._over !== over) { cv._over = over; cv.style.cursor = over ? 'pointer' : ''; }
+  }, { passive: true });
+  cv.addEventListener('pointerup', function (ev) {
+    if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 8) return;
+    camera();
+    var A = cam, det = A[0] * A[4] - A[1] * A[3];
+    var sx = ev.clientX * dpr - A[2], sy = (POSTER ? ev.pageY : ev.clientY) * dpr - A[5];
+    var wx = (A[4] * sx - A[1] * sy) / det, wy = (-A[3] * sx + A[0] * sy) / det;
+    var hit = -1, bd = 2.2;
+    for (var j = 0; j < N; j++) { var dd2 = Math.hypot(cx[j] - wx, cy[j] - wy); if (dd2 < bd && (FROZEN || dj[j] < cur.R || j === origin)) { bd = dd2; hit = j; } }
+    if (hit < 0) return;
+    picked = hit; downAt = null;
+    if (!tapState.done) markTapped();
+    if (!RM) ripple = { x: cx[hit], y: cy[hit], t0: performance.now() };
+    var nIdx = 0; for (j = 0; j < N; j++) if (order[j] === hit) { nIdx = j + 1; break; }
+    toast('hat #' + nIdx.toLocaleString('en-US') + (hats[hit].refl ? ' · a mirror image (about 1 in 8; unmirrored to mirrored is φ⁴ : 1)' : ' · not mirrored (about 7 in 8 aren’t)'));
+    request();
+  });
+
+  // the wax seal wiggles, it never opens
+  var quips = ['still sealed', 'not yet', 'nope', 'checked to death first', 'nice try'], qn = 0;
+  function poke(el) {
+    el.classList.remove('wig'); void el.offsetWidth; el.classList.add('wig');
+    if (el.classList.contains('seal')) {
+      el.setAttribute('data-say', quips[qn++ % quips.length]); el.classList.add('say');
+      clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('say'); }, 1400);
+    } else toast('under wraps until there’s a paper');
+  }
+  document.querySelectorAll('.seal, .closer .under button').forEach(function (el) { el.addEventListener('click', function () { poke(el); }); });
+
+  // entries light up as they arrive
+  if (!FROZEN && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('on', e.isIntersecting); if (e.isIntersecting) e.target.classList.add('seen'); });
+    }, { rootMargin: '-35% 0px -35% 0px' });
+    var io2 = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add('seen'); }); }, { rootMargin: '0px 0px -12% 0px' });
+    allEntries.forEach(function (e) { io.observe(e); io2.observe(e); });
+  } else allEntries.forEach(function (e) { e.classList.add('on', 'seen'); });
+
+  function boot() { size(true); layout(); if (POSTER) buildPosterBands(); request(); }
+  boot();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (POSTER) size(true); layout(); if (POSTER) buildPosterBands(); request(); });
+})();
+</script>
+</body>
+</html>

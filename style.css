@@ -29,3 +29,7 @@ body {
 #LeftNullSpace:hover { 
     fill: #8E793E;
 }
+
+/* The gold box is the link to /einstein/ */
+a #LeftNullSpace { cursor: pointer; }
+a:focus-visible #LeftNullSpace { fill: #8E793E; }
