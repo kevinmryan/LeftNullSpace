@@ -315,7 +315,8 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
   .mdiv{left:-29px;transform:none}
   .entry{margin-bottom:calc(var(--vh) * 12)}
   .entry::after{height:calc(var(--vh) * 30)}
-  .entry.morph-entry::after{height:calc(var(--vh) * 150)}
+  .entry.morph-entry::after{height:calc(var(--vh) * 30)}
+  .entry.morph-entry{margin-bottom:calc(var(--vh) * 150)}
   .morphfig .panels{gap:8px}
   .card{padding:16px 14px 16px 26px}
   .card::before{width:8px}
@@ -382,6 +383,8 @@ footer a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 .poster .hero{min-height:0;padding-top:140px}
 .poster .pcap,.poster .mcap,.frozen .mcap{display:none}
 .frozen .entry.morph-entry::after{height:calc(var(--vh) * 34)}
+.frozen .entry.morph-entry{margin-bottom:calc(var(--vh) * 12)}
+.poster .entry.morph-entry{margin-bottom:64px}
 .frozen .entry.morph-entry .stick{position:relative;top:auto !important}
 @media (min-width: 761px){ .poster .entry.ai{margin-top:-300px} .poster .entry.ai + .entry.ai{margin-top:0} .poster .entry.ai .mdiv{display:none} }
 @media (prefers-reduced-motion: reduce){
@@ -1074,6 +1077,11 @@ function hatTiling(levels) {
       else top = Math.max(barH + 12, Math.min(barH + 28, H - h - 16));
       s.style.top = top + 'px'; s._top = top; s._h = h;
     });
+    allEntries.forEach(function (e, q) {
+      var nx = allEntries[q + 1], mb = '';
+      if (!FROZEN && vw < 761 && nx && !e.classList.contains('morph-entry')) mb = Math.round(Math.max(H * 0.12, nx.querySelector('.stick')._top - barH + 6)) + 'px';
+      if (e.style.marginBottom !== mb) e.style.marginBottom = mb;
+    });
   }
   function layout() {
     pinCards();
@@ -1092,7 +1100,7 @@ function hatTiling(levels) {
       // the card dwells (is pinned) between ys and yu; side/scaffold changes happen outside that window
       var ys = t - s._top, yu = t + e.offsetHeight - (s._h || s.offsetHeight) - s._top;
       if (yu < ys + 40) yu = ys + 40;
-      var tp = e.classList.contains('morph-entry') ? topM : topC;
+      var tp = topC;
       kfB.push([ys, s._top, tp], [yu, s._top, tp]);
       if (isAi) {
         var r = ringR[mq];
@@ -1102,6 +1110,15 @@ function hatTiling(levels) {
         if (e.classList.contains('morph-entry')) {
           // the Tile(a, b) moment: grow the first ring, morph hat -> turtle -> comet, snap to the comet's periodic tiling, morph back
           var r1 = ringR[mq + 1], at = function (p) { return ys + (yu - ys) * p; };
+          if (vw < 761) {
+            // phones: the card grows the first ring, then scrolls away; the morph plays alone in the gap after it,
+            // with its caption under the diagram, and ends before the next card rises into view
+            var g0 = yu + H * 0.25, g1 = t + e.offsetHeight + parseFloat(getComputedStyle(e).marginBottom) - H * 0.95;
+            if (g1 < g0 + H * 0.5) g1 = g0 + H * 0.5;
+            at = function (p) { return p <= 0.14 ? ys + (yu - ys) * p / 0.14 : p <= 0.24 ? yu + (g0 - yu) * (p - 0.14) / 0.1 : g0 + (g1 - g0) * (p - 0.24) / 0.76; };
+            var mB = H - (mcap.offsetHeight || 60) - 28;
+            kfB.push([yu + H * 0.12, mB, topC], [g1, mB, topC]);
+          }
           kf.push([at(0), ringR[mq], ringR[mq] + 2.2, 0, 0, 0, 30, 0]);
           kf.push([at(0.14), r1, r1 + 2.2, 0, 0, 0, 30, 0]);
           kf.push([at(0.24), r1, r1 + 2.2, 0, 0, 0, 30, 0]);
@@ -1111,7 +1128,7 @@ function hatTiling(levels) {
           kf.push([at(0.75), r1, r1 + 2.2, 0, 0, 0, 90, 0]);
           kf.push([at(0.94), r1, r1 + 2.2, 0, 0, 0, 30, 0]);
           kf.push([at(1), r1, r1 + 2.2, -0.03, 0, 0, 30, 0]);
-          morphWin = [at(0.16), at(0.97)];
+          morphWin = [at(vw < 761 ? 0.22 : 0.16), at(0.97)];
         } else {
           kf.push([ys, ringR[mq], ringR[mq] + 2.2, -0.04 * mq, 0, 0]);
           kf.push([yu, ringR[mq + 1], ringR[mq + 1] + 2.2, -0.04 * mq - 0.03, 0, 0]);
@@ -1412,7 +1429,7 @@ function hatTiling(levels) {
     mcap.classList.toggle('show', inMorph);
     if (inMorph) {
       var ml = morphLabel(); if (ml !== lastML) { lastML = ml; mlabel.textContent = ml; }
-      var mw = mcap.offsetWidth || 300, mxp = clamp(camPx - mw / 2, 8, vw - mw - 8), myp = wide ? Math.min(vh - (mcap.offsetHeight || 60) - 10, camPy + Math.max(discR, 60) + 14) : barH + 6;
+      var mw = mcap.offsetWidth || 300, mxp = clamp(camPx - mw / 2, 8, vw - mw - 8), myp = Math.min(vh - (mcap.offsetHeight || 60) - 10, camPy + Math.max(discR, 60) + 14);
       if (!wide) mxp = clamp(mxp, 36, vw - mw - 12);
       mcap.style.transform = 'translate(' + Math.round(mxp) + 'px,' + Math.round(myp) + 'px)';
     }
@@ -1429,13 +1446,7 @@ function hatTiling(levels) {
   function spine() {
     var p = FROZEN ? 1 : clamp((scrollY + innerHeight * 0.5 - tlTop) / tlH, 0, 1);
     spineFill.style.transform = 'scaleY(' + p.toFixed(4) + ')';
-    // phones: a card fades out as it leaves its pinned spot, so it never lingers over the diagram
-    var fade = !FROZEN && vw < 761, H = innerHeight, tops = fade ? sticks.map(function (st) { return st.getBoundingClientRect().top; }) : null;
-    sticks.forEach(function (st, q) {
-      var o = 1;
-      if (fade) { var t = tops[q]; if (t < st._top - 2 && t > -H) o = clamp(1 - (st._top - t) / (H * 0.2), 0, 1); }
-      if (o !== st._o) { st._o = o; st.style.opacity = o === 1 ? '' : o.toFixed(3); }
-    });
+
   }
 
   // ---------- loop ----------
